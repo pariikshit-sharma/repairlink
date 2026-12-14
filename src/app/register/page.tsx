@@ -19,6 +19,8 @@ import {
   AlertCircle,
   HelpCircle,
   Info,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,6 +50,7 @@ function RegisterContent() {
   const [city, setCity] = useState("New Delhi");
   const [address, setAddress] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   // Wheelchair user onboarding fields
   const [wheelchairType, setWheelchairType] = useState("Manual Active");
@@ -321,11 +324,36 @@ function RegisterContent() {
                 />
               </div>
 
-              {/* Password with Strength Indicators */}
+              {/* Password with Show/Hide & Strength Indicators */}
               <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="register-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-secondary"
+                  >
+                    Create Account Password *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    {showPassword ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" />
+                        <span>Hide Password</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Show Password</span>
+                      </>
+                    )}
+                  </button>
+                </div>
                 <Input
-                  label="Create Account Password"
-                  type="password"
+                  id="register-password"
+                  type={showPassword ? "text" : "password"}
                   required
                   placeholder="At least 8 characters (A-Z, 0-9, special character)"
                   value={password}

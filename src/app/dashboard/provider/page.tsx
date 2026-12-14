@@ -114,6 +114,30 @@ function ProviderDashboardContent() {
     ]
   );
 
+  useEffect(() => {
+    if (user) {
+      setContactName(user.profile?.full_name || "Service Technician");
+      setContactPhone(user.profile?.phone || "+91 98223 00201");
+      setWorkshopAddress(user.profile?.address || "New Delhi");
+      setCity(user.profile?.city || "New Delhi");
+    }
+    if (providerDetails) {
+      setIsAvailable(providerDetails.is_available ?? true);
+      setBusinessName(providerDetails.business_name || user?.profile?.full_name || "Mobility Repair Center");
+      setServiceRadius(String(providerDetails.service_radius_km ?? 30));
+      setExperienceYears(providerDetails.experience_years || "5+ years");
+      setCertificationDetails(
+        providerDetails.certification_details || "Certified Assistive Technology Specialist"
+      );
+      if (providerDetails.service_categories?.length) {
+        setSelectedServices(providerDetails.service_categories);
+      }
+      if (providerDetails.supported_wheelchair_types?.length) {
+        setSelectedWheelchairTypes(providerDetails.supported_wheelchair_types);
+      }
+    }
+  }, [user, providerDetails]);
+
   // Quotation Builder Modal State
   const [quotationModalOpen, setQuotationModalOpen] = useState(false);
   const [selectedTicketForQuote, setSelectedTicketForQuote] = useState<RepairRequest | null>(null);
@@ -411,8 +435,8 @@ function ProviderDashboardContent() {
         </Card>
       </div>
 
-      {/* Main Operational Tabs */}
-      <div className="flex overflow-x-auto border-b border-slate-200 gap-4 sm:gap-6 no-scrollbar">
+      {/* Main Operational Tabs (Clear Pill Buttons) */}
+      <div className="flex flex-wrap gap-2.5">
         {[
           { id: "incoming", label: "Incoming Requests", count: incomingList.length },
           { id: "quotations", label: "Quotations", count: quotationsList.length },
@@ -425,17 +449,20 @@ function ProviderDashboardContent() {
             type="button"
             onClick={() => setActiveTab(tab.id as ProviderTab)}
             className={cn(
-              "pb-3 text-sm font-bold border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5",
+              "px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors whitespace-nowrap flex items-center gap-2",
               activeTab === tab.id
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-secondary"
+                ? "bg-primary text-white border-primary shadow-sm"
+                : "bg-white text-secondary border-slate-300 hover:bg-slate-50"
             )}
           >
             <span>{tab.label}</span>
             {typeof tab.count === "number" && (
               <Badge
-                variant={activeTab === tab.id ? "default" : "outline"}
-                className="text-[10px] px-1.5 py-0 h-4"
+                variant={activeTab === tab.id ? "outline" : "default"}
+                className={cn(
+                  "text-xs px-2 py-0",
+                  activeTab === tab.id && "bg-white text-primary border-white"
+                )}
               >
                 {tab.count}
               </Badge>

@@ -74,16 +74,37 @@ function UserDashboardContent() {
   const [editFullName, setEditFullName] = useState(userName);
   const [editPhone, setEditPhone] = useState(userPhone);
   const [editCity, setEditCity] = useState(userCity);
+  const [editAddress, setEditAddress] = useState(user?.profile?.address || "");
   const [editEmergencyName, setEditEmergencyName] = useState(userEmergencyName);
   const [editEmergencyPhone, setEditEmergencyPhone] = useState(userEmergencyPhone);
+
+  const [editWcType, setEditWcType] = useState(userDetails?.wheelchair_type || "Manual Active");
+  const [editWcBrand, setEditWcBrand] = useState(userDetails?.wheelchair_brand || "Active Care");
+  const [editWcModel, setEditWcModel] = useState(userDetails?.wheelchair_model || "Apex Pro");
+  const [editWcSeatWidth, setEditWcSeatWidth] = useState(String(userDetails?.seat_width_cm || 40));
+  const [editWcDesc, setEditWcDesc] = useState(
+    userDetails?.device_description ||
+      "Active lightweight rigid frame wheelchair with quick-release 24-inch pneumatic wheels."
+  );
 
   useEffect(() => {
     setEditFullName(userName);
     setEditPhone(userPhone);
     setEditCity(userCity);
+    setEditAddress(user?.profile?.address || "");
     setEditEmergencyName(userEmergencyName);
     setEditEmergencyPhone(userEmergencyPhone);
-  }, [userName, userPhone, userCity, userEmergencyName, userEmergencyPhone]);
+    if (userDetails) {
+      setEditWcType(userDetails.wheelchair_type || "Manual Active");
+      setEditWcBrand(userDetails.wheelchair_brand || "Active Care");
+      setEditWcModel(userDetails.wheelchair_model || "Apex Pro");
+      setEditWcSeatWidth(String(userDetails.seat_width_cm || 40));
+      setEditWcDesc(
+        userDetails.device_description ||
+          "Active lightweight rigid frame wheelchair with quick-release 24-inch pneumatic wheels."
+      );
+    }
+  }, [userName, userPhone, userCity, user?.profile?.address, userEmergencyName, userEmergencyPhone, userDetails]);
 
   const liveAvailableLoaners = loanInventory.filter(
     (w) => w.availability_status === "available"
@@ -95,7 +116,12 @@ function UserDashboardContent() {
       if (user?.id && r.user_id === user.id) return true;
       if (user?.profile?.full_name && r.user_name?.toLowerCase() === user.profile.full_name.toLowerCase()) return true;
       // Default initial requests for testing preview
-      if (user?.id === "user-default-01" && (r.user_id === "user-default-01" || r.user_id === "demo-user-001")) return true;
+      if (
+        user?.id === "user-default-01" &&
+        (r.user_id === "user-default-01" || r.user_id === "usr-demo-01")
+      ) {
+        return true;
+      }
       return false;
     });
   }, [repairRequests, user]);
@@ -226,35 +252,33 @@ function UserDashboardContent() {
         </Card>
       </div>
 
-      {/* Main Navigation Sub-Tabs */}
-      <div className="border-b border-slate-200 overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-2 min-w-max pb-1">
-          {[
-            { id: "overview", label: "Overview", icon: Wrench },
-            { id: "requests", label: `My Requests (${totalRequestsCount})`, icon: Clock },
-            { id: "wheelchair", label: "My Wheelchair", icon: Disc },
-            { id: "temporary", label: `Temporary Support (${userTempRequests.length})`, icon: HeartHandshake },
-            { id: "profile", label: "Profile & Emergency", icon: User },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as DashboardTab)}
-                className={`flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-                  isActive
-                    ? "border-primary text-primary bg-primary/5 rounded-t-lg"
-                    : "border-transparent text-muted-foreground hover:text-secondary hover:border-slate-300"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Main Navigation Sub-Tabs (Clear Pill Buttons for Seniors) */}
+      <div className="flex flex-wrap gap-2.5">
+        {[
+          { id: "overview", label: "Overview", icon: Wrench },
+          { id: "requests", label: `My Requests (${totalRequestsCount})`, icon: Clock },
+          { id: "wheelchair", label: "My Wheelchair", icon: Disc },
+          { id: "temporary", label: `Loaner Chairs (${userTempRequests.length})`, icon: HeartHandshake },
+          { id: "profile", label: "Profile & Emergency", icon: User },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as DashboardTab)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-extrabold rounded-xl border-2 transition-colors ${
+                isActive
+                  ? "border-primary text-white bg-primary shadow-sm"
+                  : "border-slate-300 text-secondary bg-white hover:bg-slate-50"
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: OVERVIEW */}
@@ -303,34 +327,34 @@ function UserDashboardContent() {
                     <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-primary animate-ping" />
-                          <span className="text-xs font-bold text-secondary">
+                          <span className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" />
+                          <span className="text-sm font-extrabold text-secondary">
                             Active Ticket #{displayTicket.ticket_number}
                           </span>
-                          <Badge variant="outline" className="text-[10px] bg-white font-semibold">
+                          <Badge variant="outline" className="text-xs bg-white font-semibold">
                             {displayTicket.issue_category}
                           </Badge>
                         </div>
                         <Badge
                           variant={displayTicket.status === "request_closed" ? "success" : "default"}
-                          className="text-[10px] font-bold self-start sm:self-auto"
+                          className="text-xs font-bold self-start sm:self-auto"
                         >
                           {ticketStatusConfig.label}
                         </Badge>
                       </div>
 
                       {/* Visual Progress Steps */}
-                      <div className="grid grid-cols-4 gap-1.5 pt-1 text-center text-[10px] font-bold">
-                        <div className={`p-1.5 rounded-lg ${ticketStatusConfig.step >= 1 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-muted-foreground"}`}>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 text-center text-xs font-bold">
+                        <div className={`p-2 rounded-lg ${ticketStatusConfig.step >= 1 ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-600"}`}>
                           ✓ Submitted
                         </div>
-                        <div className={`p-1.5 rounded-lg ${ticketStatusConfig.step >= 3 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-muted-foreground"}`}>
+                        <div className={`p-2 rounded-lg ${ticketStatusConfig.step >= 3 ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-600"}`}>
                           {ticketStatusConfig.step >= 3 ? "✓ Quoted" : "2. Quote"}
                         </div>
-                        <div className={`p-1.5 rounded-lg ${ticketStatusConfig.step >= 5 ? "bg-primary text-white animate-pulse" : "bg-slate-100 text-muted-foreground"}`}>
-                          {ticketStatusConfig.step >= 5 ? "⚙ In Progress" : "3. In Progress"}
+                        <div className={`p-2 rounded-lg ${ticketStatusConfig.step >= 5 ? "bg-primary text-white" : "bg-slate-100 text-slate-600"}`}>
+                          {ticketStatusConfig.step >= 5 ? "In Progress" : "3. In Progress"}
                         </div>
-                        <div className={`p-1.5 rounded-lg ${ticketStatusConfig.step >= 6 ? "bg-emerald-600 text-white" : "bg-slate-100 text-muted-foreground"}`}>
+                        <div className={`p-2 rounded-lg ${ticketStatusConfig.step >= 6 ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}>
                           4. Completed
                         </div>
                       </div>
@@ -591,71 +615,109 @@ function UserDashboardContent() {
         </div>
       )}
 
-      {/* TAB 3: MY WHEELCHAIR */}
+      {/* TAB 3: MY WHEELCHAIR (Editable!) */}
       {activeTab === "wheelchair" && (
         <div className="space-y-6 animate-in fade-in duration-200">
           <div>
-            <h2 className="text-lg font-bold text-secondary">Assistive Wheelchair Profile</h2>
-            <p className="text-xs text-muted-foreground">Technical dimensions, frame configurations, and maintenance specs</p>
+            <h2 className="text-xl font-extrabold text-secondary">My Wheelchair Details</h2>
+            <p className="text-sm text-slate-600">
+              Keep your wheelchair details updated so technicians bring the right spare parts.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <Card className="lg:col-span-8 p-6 bg-white border-slate-200 shadow-subtle rounded-2xl space-y-4">
+            <Card className="lg:col-span-8 p-6 bg-white border-2 border-slate-200 rounded-2xl space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="text-base font-bold text-secondary">Device Configuration</h3>
-                <Badge variant="accent" className="text-xs font-bold">{wheelchairType}</Badge>
+                <h3 className="text-base font-extrabold text-secondary">Edit Wheelchair Details</h3>
+                <Badge variant="accent" className="text-xs font-bold">{editWcType}</Badge>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                  <span className="text-muted-foreground">Brand / Manufacturer:</span>
-                  <p className="font-bold text-secondary text-sm mt-0.5">{wheelchairBrand}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
+                    Wheelchair Type
+                  </label>
+                  <select
+                    value={editWcType}
+                    onChange={(e) => setEditWcType(e.target.value)}
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-secondary"
+                  >
+                    <option value="Manual Active">Manual Active</option>
+                    <option value="Motorized / Electric">Motorized / Electric</option>
+                    <option value="High-Back Tilt-in-Space">High-Back Tilt-in-Space</option>
+                    <option value="Standard Transport">Standard Transport</option>
+                    <option value="Sports Wheelchair">Sports Wheelchair</option>
+                  </select>
                 </div>
-                <div>
-                  <span className="text-muted-foreground">Model Name:</span>
-                  <p className="font-bold text-secondary text-sm mt-0.5">{wheelchairModel}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Seat Width:</span>
-                  <p className="font-bold text-secondary text-sm mt-0.5">{seatWidth}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Category:</span>
-                  <p className="font-bold text-secondary text-sm mt-0.5">{wheelchairType}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">City Zone:</span>
-                  <p className="font-bold text-secondary text-sm mt-0.5">{userCity}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Registered Status:</span>
-                  <p className="font-bold text-emerald-700 text-sm mt-0.5">Active</p>
-                </div>
+
+                <Input
+                  label="Seat Width (cm)"
+                  type="number"
+                  value={editWcSeatWidth}
+                  onChange={(e) => setEditWcSeatWidth(e.target.value)}
+                />
+                <Input
+                  label="Brand Name"
+                  value={editWcBrand}
+                  onChange={(e) => setEditWcBrand(e.target.value)}
+                  placeholder="e.g. Ottobock, Karma"
+                />
+                <Input
+                  label="Model Name"
+                  value={editWcModel}
+                  onChange={(e) => setEditWcModel(e.target.value)}
+                  placeholder="e.g. Apex Pro"
+                />
               </div>
 
-              <div className="pt-2">
-                <span className="text-xs text-muted-foreground">Device Description:</span>
-                <p className="text-xs text-secondary mt-1 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                  {userDetails?.device_description || "Standard active wheelchair registered with RepairLink."}
-                </p>
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
+                  Notes / Special Features
+                </label>
+                <textarea
+                  rows={2}
+                  value={editWcDesc}
+                  onChange={(e) => setEditWcDesc(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 p-3 text-sm text-foreground"
+                />
               </div>
+
+              <Button
+                size="default"
+                onClick={() => {
+                  updateCurrentUserProfile(
+                    {},
+                    {
+                      wheelchair_type: editWcType,
+                      wheelchair_brand: editWcBrand.trim() || "Active Care",
+                      wheelchair_model: editWcModel.trim() || "Standard",
+                      seat_width_cm: parseInt(editWcSeatWidth, 10) || 40,
+                      device_description: editWcDesc.trim(),
+                    }
+                  );
+                  toast.success("Wheelchair details saved!");
+                }}
+                className="h-11 font-extrabold bg-primary hover:bg-primary-hover text-white"
+              >
+                Save Wheelchair Details
+              </Button>
             </Card>
 
-            <Card className="lg:col-span-4 p-6 bg-white border-slate-200 shadow-subtle rounded-2xl space-y-3">
-              <h3 className="text-sm font-bold text-secondary">Mobility Continuity Status</h3>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <Card className="lg:col-span-4 p-6 bg-white border-2 border-slate-200 rounded-2xl space-y-4 h-fit">
+              <h3 className="text-base font-extrabold text-secondary">Loaner Chair Availability</h3>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Hospital Pool:</span>
-                  <span className="font-bold text-emerald-700">{liveAvailableLoaners} Chairs Available</span>
+                  <span className="text-slate-600">Hospital Pool:</span>
+                  <span className="font-extrabold text-primary">{liveAvailableLoaners} Chairs Ready</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Partner Centers:</span>
-                  <span className="font-bold text-secondary">{loanInstitutions.length} Facilities</span>
+                  <span className="text-slate-600">Partner Centres:</span>
+                  <span className="font-extrabold text-secondary">{loanInstitutions.length} Hospitals</span>
                 </div>
               </div>
 
-              <Button variant="outline" size="sm" asChild className="w-full text-xs font-semibold">
-                <Link href="/temporary-support">View Equipment Registry</Link>
+              <Button variant="outline" size="default" asChild className="w-full h-11 text-sm font-bold">
+                <Link href="/temporary-support">Browse Loaner Wheelchairs</Link>
               </Button>
             </Card>
           </div>
@@ -734,6 +796,12 @@ function UserDashboardContent() {
               onChange={(e) => setEditCity(e.target.value)}
               placeholder="e.g. New Delhi"
             />
+            <Input
+              label="Home Address"
+              value={editAddress}
+              onChange={(e) => setEditAddress(e.target.value)}
+              placeholder="House number, street, locality"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Emergency Contact Name"
@@ -752,13 +820,14 @@ function UserDashboardContent() {
 
             <div className="pt-2">
               <Button
-                size="sm"
+                size="default"
                 onClick={() => {
                   updateCurrentUserProfile(
                     {
                       full_name: editFullName.trim() || userName,
                       phone: editPhone.trim() || userPhone,
                       city: editCity.trim() || userCity,
+                      address: editAddress.trim() || user?.profile?.address || null,
                     },
                     {
                       emergency_contact_name: editEmergencyName.trim(),
@@ -767,7 +836,7 @@ function UserDashboardContent() {
                   );
                   toast.success("Profile preferences saved.");
                 }}
-                className="font-bold bg-primary hover:bg-primary-600 text-white"
+                className="h-11 font-bold bg-primary hover:bg-primary-hover text-white"
               >
                 Save Changes
               </Button>

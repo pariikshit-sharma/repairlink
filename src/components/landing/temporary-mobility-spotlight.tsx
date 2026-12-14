@@ -1,188 +1,122 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import {
-  HeartHandshake,
-  Building2,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  ShieldAlert,
-  Info,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
+import { HeartHandshake, Building2, CheckCircle2, ArrowRight, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { H2, Lead } from "@/components/ui/typography";
-
-const DEMO_INSTITUTIONS = [
-  {
-    name: "AIIMS Dept of Physical Medicine & Rehab",
-    city: "New Delhi",
-    availableUnits: 14,
-    types: ["Manual Active", "Standard Transport", "Pediatric"],
-    category: "Government Apex Hospital",
-    verified: true,
-  },
-  {
-    name: "Indian Spinal Injuries Centre (ISIC)",
-    city: "Vasant Kunj, Delhi",
-    availableUnits: 9,
-    types: ["High-Back Ergonomic", "Power Wheelchairs"],
-    category: "Specialized Rehab Centre",
-    verified: true,
-  },
-  {
-    name: "Mobility India Partner Network",
-    city: "Bengaluru / Regional",
-    availableUnits: 18,
-    types: ["Rough Terrain", "Standard Folding"],
-    category: "Assistive Technology NGO",
-    verified: true,
-  },
-];
+import { useTemporarySupport } from "@/context/temporary-support-context";
+import { RequestTemporarySupportModal } from "@/components/temporary-support/request-modal";
+import { InventoryWheelchair } from "@/lib/supabase/types";
 
 export function TemporaryMobilitySpotlight() {
+  const { inventory } = useTemporarySupport();
+  const [selectedWheelchair, setSelectedWheelchair] = useState<InventoryWheelchair | null>(null);
+
+  const availablePreview = inventory
+    .filter((w) => w.availability_status === "available")
+    .slice(0, 4);
+
   return (
-    <section id="temporary-support" className="py-20 bg-gradient-to-b from-background to-accent/30 border-b border-slate-200/80">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Context & The Mobility Continuity Guarantee */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">
-              <HeartHandshake className="w-4 h-4" />
-              <span>Differentiating Breakthrough</span>
-            </div>
-
-            <H2 className="text-secondary">
-              Temporary Wheelchair Support — <br />
-              <span className="text-primary">Life Doesn’t Wait for Spare Parts</span>
-            </H2>
-
-            <Lead className="text-secondary/80">
-              When a wheelchair needs 48 hours for motor rewinding or specialized part fabrication,
-              the user cannot be trapped in bed. REPAIRLINK coordinates loaner wheelchairs directly
-              from verified hospital inventories, rehabilitation centers, and non-profits.
-            </Lead>
-
-            <div className="space-y-3 pt-2">
-              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 shadow-subtle">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-xs font-bold text-secondary">Pre-Matched Suitability</h4>
-                  <p className="text-[11px] text-muted-foreground">
-                    Matches seat width, weight rating, and spinal support to minimize injury risks.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 shadow-subtle">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-xs font-bold text-secondary">Verified Return Protocol</h4>
-                  <p className="text-[11px] text-muted-foreground">
-                    Digital check-in/check-out with sanitization inspection upon return.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Clear Transparency Callout */}
-            <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <p className="leading-snug">
-                <strong>Honest Availability Notice:</strong> Equipment loans are coordinated based on live institutional stock. Final allocation and medical suitability approval are verified by the lending institution.
-              </p>
-            </div>
-
-            <div>
-              <Button size="lg" asChild className="font-bold">
-                <Link href="/temporary-support" className="flex items-center gap-2">
-                  <span>Browse Available Loaner Equipment</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </Button>
-            </div>
+    <section id="temporary-support" className="py-8 sm:py-10 bg-background border-b border-slate-200">
+      <div className="container mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 text-xs font-extrabold uppercase tracking-wide mb-1.5">
+              <HeartHandshake className="w-3.5 h-3.5 text-primary" />
+              Temporary Loaner Wheelchairs
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black text-secondary tracking-tight">
+              Borrow a Wheelchair While Yours Is Under Repair
+            </h2>
+            <p className="text-sm sm:text-base text-slate-700 mt-0.5">
+              Sanitized wheelchairs available right now from partner hospitals &amp; NGOs.
+            </p>
           </div>
 
-          {/* Right Column: Participating Centers & Simulated Inventory Cards */}
-          <div className="lg:col-span-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-secondary">
-                Sample Participating Centers (Demonstration Pool)
-              </p>
-              <Badge variant="outline" className="text-[10px]">
-                Live Inventory Feed
-              </Badge>
-            </div>
+          <Link
+            href="/temporary-support"
+            className="inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline shrink-0"
+          >
+            <span>Browse All {inventory.length} Chairs</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
 
-            <div className="space-y-3">
-              {DEMO_INSTITUTIONS.map((inst, index) => (
-                <Card
-                  key={index}
-                  hoverEffect
-                  className="bg-white border-slate-200 p-4 sm:p-5 rounded-xl shadow-subtle transition-all"
+        {/* Zepto-style Inventory Shelf */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {availablePreview.map((wc) => (
+            <div
+              key={wc.id}
+              className="rounded-2xl border-2 border-slate-200 hover:border-primary/60 bg-white overflow-hidden flex flex-col justify-between shadow-subtle hover:shadow-card transition-all"
+            >
+              <div>
+                <div className="relative h-40 w-full bg-slate-100">
+                  <Image
+                    src={wc.image_url}
+                    alt={wc.model_name}
+                    fill
+                    unoptimized={wc.image_url.startsWith("data:")}
+                    sizes="(max-width: 768px) 100vw, 25vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">
+                    {wc.deposit_amount === 0 ? "FREE Deposit" : `₹${wc.deposit_amount} Refundable`}
+                  </span>
+                </div>
+
+                <div className="p-4 space-y-2">
+                  <span className="inline-block text-xs font-bold text-primary bg-primary-light px-2 py-0.5 rounded-md">
+                    {wc.wheelchair_type}
+                  </span>
+                  <h3 className="text-base font-extrabold text-secondary leading-snug line-clamp-2">
+                    {wc.model_name}
+                  </h3>
+                  <div className="flex items-start gap-1.5 text-xs sm:text-sm text-slate-700 font-medium">
+                    <Building2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span className="line-clamp-1">{wc.institution_name}</span>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-600">
+                    Seat {wc.seat_width_cm} cm • Up to {wc.weight_capacity_kg} kg •{" "}
+                    <span className="capitalize">{wc.manual_or_powered}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 pt-0">
+                <Button
+                  size="sm"
+                  onClick={() => setSelectedWheelchair(wc)}
+                  className="w-full h-11 text-sm font-extrabold bg-primary hover:bg-primary-hover text-white"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-secondary/5 flex items-center justify-center text-secondary shrink-0 mt-0.5">
-                        <Building2 className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-xs sm:text-sm font-bold text-secondary">
-                            {inst.name}
-                          </h4>
-                          {inst.verified && (
-                            <Badge variant="accent" className="text-[9px] py-0 px-1">
-                              Verified
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {inst.city} • {inst.category}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <span className="text-sm font-extrabold text-primary">
-                        {inst.availableUnits} Available
-                      </span>
-                      <p className="text-[10px] text-muted-foreground">Ready for Dispatch</p>
-                    </div>
-                  </div>
-
-                  {/* Device configurations available */}
-                  <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-semibold text-muted-foreground">
-                      Wheelchair Stock:
-                    </span>
-                    {inst.types.map((type, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="text-[10px] bg-slate-100 text-secondary px-2 py-0.5 rounded-md font-medium"
-                      >
-                        {type}
-                      </span>
-                    ))}
-                  </div>
-                </Card>
-              ))}
+                  <span>Request This Chair</span>
+                  <ArrowRight className="w-4 h-4 ml-1.5" />
+                </Button>
+              </div>
             </div>
+          ))}
+        </div>
 
-            <div className="text-center pt-2">
-              <Link
-                href="/register?role=institution"
-                className="text-xs font-bold text-primary hover:underline"
-              >
-                Are you a Hospital or NGO? Register Equipment in Institution Portal →
-              </Link>
-            </div>
+        {/* Simple reassurance footer note */}
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2.5 text-sm text-slate-700 font-medium">
+            <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
+            <span>
+              <strong>Hospital Safety Check:</strong> Partner clinicians match seat size to your
+              comfort before handover. Zero security deposit with an active repair ticket.
+            </span>
           </div>
+          <Button variant="outline" size="sm" asChild className="h-10 font-bold shrink-0">
+            <Link href="/temporary-support">See Partner Hospitals</Link>
+          </Button>
         </div>
       </div>
+
+      <RequestTemporarySupportModal
+        isOpen={!!selectedWheelchair}
+        onClose={() => setSelectedWheelchair(null)}
+        wheelchair={selectedWheelchair}
+      />
     </section>
   );
 }

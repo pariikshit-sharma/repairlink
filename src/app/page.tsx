@@ -1,23 +1,20 @@
+import React from "react";
 import { Hero } from "@/components/landing/hero";
 import { QuickActions } from "@/components/landing/quick-actions";
-import { CoreServices } from "@/components/landing/core-services";
-import { HowItWorks } from "@/components/landing/how-it-works";
+import { NearbyTechniciansShelf } from "@/components/landing/nearby-technicians";
 import { TemporaryMobilitySpotlight } from "@/components/landing/temporary-mobility-spotlight";
+import { HowItWorks } from "@/components/landing/how-it-works";
 import { WhoWeServe } from "@/components/landing/who-we-serve";
-import { WhyRepairLink } from "@/components/landing/why-repairlink";
-import { CtaBanner } from "@/components/landing/cta-banner";
 
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
       <Hero />
       <QuickActions />
-      <CoreServices />
-      <HowItWorks />
+      <NearbyTechniciansShelf />
       <TemporaryMobilitySpotlight />
+      <HowItWorks />
       <WhoWeServe />
-      <WhyRepairLink />
-      <CtaBanner />
     </div>
   );
 }

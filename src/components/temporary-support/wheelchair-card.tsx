@@ -199,32 +199,32 @@ export function InventoryWheelchairCard({
       </CardContent>
 
       {/* Card Actions */}
-      <CardFooter className="p-5 pt-0 border-t border-slate-100 flex items-center gap-2">
+      <CardFooter className="p-5 pt-3 border-t border-slate-100 flex items-center gap-2.5">
         {onViewDetails && (
           <Button
             variant="outline"
-            size="sm"
+            size="default"
             onClick={() => onViewDetails(wheelchair)}
-            className="flex-1 text-xs"
+            className="flex-1 h-11 text-sm font-bold border-2 border-slate-300"
           >
-            Specs
+            View Specs
           </Button>
         )}
         <Button
-          size="sm"
+          size="default"
           disabled={!isAvailable}
           onClick={() => onRequestLoan(wheelchair)}
           className={cn(
-            "flex-1 text-xs font-bold transition-all shadow-xs",
+            "flex-1 h-11 text-sm font-extrabold transition-all shadow-xs",
             isAvailable
               ? "bg-primary hover:bg-primary-hover text-white"
-              : "bg-slate-200 text-slate-500 cursor-not-allowed hover:bg-slate-200"
+              : "bg-slate-200 text-slate-600 cursor-not-allowed hover:bg-slate-200"
           )}
         >
           {isAvailable ? (
             <>
-              <span>Request Loan</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <span>Request Chair</span>
+              <ArrowRight className="w-4 h-4 ml-1" />
             </>
           ) : (
             <span>Not Available</span>

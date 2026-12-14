@@ -1,19 +1,15 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import {
   MapPin,
   Navigation,
-  ZoomIn,
-  ZoomOut,
-  Crosshair,
-  ExternalLink,
-  ShieldCheck,
   Star,
   Clock,
-  Layers,
   Wrench,
-  AlertCircle,
+  ArrowRight,
+  PhoneCall,
 } from "lucide-react";
 import { ProviderItem } from "@/lib/data/providers";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +23,14 @@ interface ProviderMapProps {
   onRequestService?: (provider: ProviderItem) => void;
 }
 
+const PIN_POSITIONS = [
+  { top: "24%", left: "68%" },
+  { top: "58%", left: "26%" },
+  { top: "68%", left: "74%" },
+  { top: "30%", left: "28%" },
+  { top: "48%", left: "55%" },
+];
+
 export function ProviderMap({
   providers,
   selectedProviderId,
@@ -35,17 +39,13 @@ export function ProviderMap({
   onRequestService,
 }: ProviderMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const [mapboxLoaded, setMapboxLoaded] = useState(false);
   const [mapError, setMapError] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState(1);
-  const [hoveredProvider, setHoveredProvider] = useState<ProviderItem | null>(null);
 
-  const selectedProvider = providers.find((p) => p.id === selectedProviderId) || null;
-  const activePopup = hoveredProvider || selectedProvider;
+  const selectedProvider =
+    providers.find((p) => p.id === selectedProviderId) || providers[0] || null;
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
-  // Attempt to initialize Mapbox GL if token exists
   useEffect(() => {
     if (!mapboxToken || mapboxToken.includes("example") || mapboxToken.length < 15) {
       setMapError(true);
@@ -62,20 +62,18 @@ export function ProviderMap({
         if (mapContainerRef.current && isMounted) {
           const map = new mapboxgl.Map({
             container: mapContainerRef.current,
-            style: "mapbox://styles/mapbox/light-v11",
-            center: [77.22, 28.55], // Delhi NCR center
+            style: "mapbox://styles/mapbox/streets-v12",
+            center: [77.22, 28.55],
             zoom: 11,
           });
 
-          // Add navigation controls
           map.addControl(new mapboxgl.NavigationControl(), "top-right");
 
-          // Add markers for each provider
           providers.forEach((prov) => {
             const el = document.createElement("div");
-            el.className = "cursor-pointer group";
+            el.className = "cursor-pointer";
             el.innerHTML = `
-              <div style="background-color: #087F8C; border: 2px solid white; border-radius: 9999px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+              <div style="background-color: #0C831F; border: 2px solid white; border-radius: 9999px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
                 </svg>
@@ -90,18 +88,15 @@ export function ProviderMap({
                 new mapboxgl.Popup({ offset: 25 }).setHTML(`
                   <div style="padding: 4px; font-family: sans-serif;">
                     <strong style="color: #17253D; font-size: 13px;">${prov.businessName}</strong>
-                    <p style="font-size: 11px; color: #667784; margin: 2px 0;">${prov.location.neighborhood} • ${prov.distanceKm} km</p>
-                    <span style="color: #087F8C; font-weight: bold; font-size: 11px;">★ ${prov.rating} (${prov.reviewCount} reviews)</span>
+                    <p style="font-size: 12px; color: #475569; margin: 2px 0;">${prov.location.neighborhood} • ${prov.distanceKm} km</p>
+                    <span style="color: #0C831F; font-weight: bold; font-size: 12px;">★ ${prov.rating} (${prov.reviewCount})</span>
                   </div>
                 `)
               )
               .addTo(map);
           });
-
-          setMapboxLoaded(true);
         }
-      } catch (err) {
-        console.warn("Mapbox GL init error, falling back to Interactive Radar Map:", err);
+      } catch {
         setMapError(true);
       }
     }
@@ -114,165 +109,128 @@ export function ProviderMap({
   }, [mapboxToken, providers, onSelectProvider]);
 
   return (
-    <div className="relative w-full h-[360px] sm:h-[460px] lg:h-[540px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-subtle flex flex-col">
-      {/* Top Map Toolbar */}
-      <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
-        <div className="bg-white/95 backdrop-blur-sm border border-slate-200/90 rounded-xl px-3 py-1.5 shadow-sm text-xs font-bold text-secondary flex items-center gap-2">
-          <Navigation className="w-3.5 h-3.5 text-primary" />
-          <span>{userCity} Service Zone</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+    <div className="rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-subtle flex flex-col">
+      {/* Top Map Header */}
+      <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-sm font-extrabold text-secondary">
+          <Navigation className="w-4 h-4 text-primary shrink-0" />
+          <span className="truncate">Technicians near {userCity}</span>
         </div>
-        <Badge variant="outline" className="bg-white/90 text-[10px] hidden sm:inline-flex">
-          {providers.length} Vetted Technicians Live
+        <Badge variant="success" className="text-xs font-bold shrink-0">
+          {providers.length} Available
         </Badge>
       </div>
 
-      {/* Mapbox Canvas or High-Fidelity Interactive Vector Radar View */}
+      {/* Daylight High-Contrast Map Canvas */}
       {!mapError && mapboxToken ? (
-        <div ref={mapContainerRef} className="w-full h-full" />
+        <div ref={mapContainerRef} className="w-full h-[360px] sm:h-[440px]" />
       ) : (
-        /* High-Craft Interactive Radar Locator (Delhi NCR Assistive Grid) */
-        <div className="relative w-full h-full bg-gradient-to-br from-slate-900 via-secondary to-[#0F2236] text-white flex items-center justify-center overflow-hidden select-none">
-          {/* Subtle Coordinate Grid Lines */}
-          <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#45C2CF_1px,transparent_1px)] [background-size:24px_24px]" />
+        <div className="relative w-full h-[340px] sm:h-[400px] bg-[#EEF4F0] overflow-hidden select-none">
+          {/* Clean Daylight Street Grid */}
+          <svg
+            className="absolute inset-0 w-full h-full opacity-60 pointer-events-none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <pattern id="daylight-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#CBD5E1" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#daylight-grid)" />
+            <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#FFFFFF" strokeWidth="10" />
+            <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#FFFFFF" strokeWidth="10" />
+            <line x1="15%" y1="0" x2="85%" y2="100%" stroke="#FFFFFF" strokeWidth="6" />
+          </svg>
 
-          {/* Concentric Distance Rings (2km, 5km, 10km radius) */}
-          <div className="relative flex items-center justify-center w-full h-full">
-            {/* 10km ring */}
-            <div className="absolute w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] rounded-full border border-teal-500/20 animate-pulse" />
-            <span className="absolute text-[10px] font-mono text-teal-400/40 translate-y-36 sm:translate-y-52">
-              10 km Radius
-            </span>
-
-            {/* 5km ring */}
-            <div className="absolute w-[200px] h-[200px] sm:w-[300px] sm:h-[300px] rounded-full border border-teal-400/30" />
-            <span className="absolute text-[10px] font-mono text-teal-400/60 translate-y-24 sm:translate-y-36">
-              5 km Radius
-            </span>
-
-            {/* 2km ring */}
-            <div className="absolute w-[110px] h-[110px] sm:w-[160px] sm:h-[160px] rounded-full border border-teal-300/40 bg-teal-500/5" />
-            <span className="absolute text-[10px] font-mono text-teal-300/70 translate-y-12 sm:translate-y-18">
-              2 km
-            </span>
-
-            {/* User Center Pulse Node */}
-            <div className="relative z-10 flex flex-col items-center">
-              <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-secondary shadow-lg shadow-emerald-500/40 ring-4 ring-accent/30 animate-pulse">
-                <MapPin className="w-4 h-4 text-emerald-800" />
-              </div>
-              <span className="mt-1 text-[10px] font-bold tracking-tight bg-slate-950/80 px-2 py-0.5 rounded-full border border-white/10">
-                Your Location
-              </span>
+          {/* Center User Location Pin */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+            <div className="w-10 h-10 rounded-full bg-secondary text-white border-4 border-white shadow-card flex items-center justify-center">
+              <MapPin className="w-5 h-5 text-amber-300" />
             </div>
+            <span className="mt-1 px-2.5 py-0.5 rounded-full bg-secondary text-white text-xs font-extrabold shadow-sm whitespace-nowrap">
+              You ({userCity.split(",")[0]})
+            </span>
+          </div>
 
-            {/* Interactive Provider Nodes on Radar */}
-            {providers.map((prov, index) => {
-              // Calculate deterministic polar coordinates around center
-              const angles = [35, 140, 220, 310, 80];
-              const angle = angles[index % angles.length] * (Math.PI / 180);
-              const radiusPixels = Math.min(prov.distanceKm * 28 + 35, 190);
-              const x = Math.cos(angle) * radiusPixels;
-              const y = Math.sin(angle) * radiusPixels;
+          {/* Clickable Provider Pins */}
+          {providers.map((prov, index) => {
+            const pos = PIN_POSITIONS[index % PIN_POSITIONS.length];
+            const isSelected = selectedProvider?.id === prov.id;
 
-              const isSelected = prov.id === selectedProviderId;
-
-              return (
-                <div
-                  key={prov.id}
-                  style={{
-                    transform: `translate(${x}px, ${y}px)`,
-                  }}
-                  className="absolute z-20 transition-all duration-300"
+            return (
+              <button
+                key={prov.id}
+                type="button"
+                onClick={() => onSelectProvider(prov.id)}
+                style={{ top: pos.top, left: pos.left }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center group focus:outline-none"
+                aria-label={`Select ${prov.businessName}, ${prov.distanceKm} kilometers away`}
+              >
+                <span
+                  className={`px-2.5 py-1 rounded-xl text-xs font-extrabold shadow-card border-2 transition-transform ${
+                    isSelected
+                      ? "bg-primary text-white border-white scale-110"
+                      : "bg-white text-secondary border-primary hover:scale-105"
+                  }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectProvider(prov.id)}
-                    onMouseEnter={() => setHoveredProvider(prov)}
-                    onMouseLeave={() => setHoveredProvider(null)}
-                    className={`relative p-1.5 rounded-full transition-all group focus:outline-none ${
-                      isSelected
-                        ? "bg-[#E78235] text-white scale-125 ring-4 ring-amber-400/50 z-30 shadow-elevated"
-                        : "bg-primary text-white hover:scale-110 hover:bg-primary-400 shadow-md ring-2 ring-white/40"
-                    }`}
-                    aria-label={`Select ${prov.businessName}`}
-                  >
-                    <Wrench className="w-3.5 h-3.5" />
-
-                    {/* Distance Pill */}
-                    <span
-                      className={`absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-bold px-1.5 py-0.5 rounded-md whitespace-nowrap shadow-sm ${
-                        isSelected
-                          ? "bg-[#E78235] text-white"
-                          : "bg-slate-900/90 text-slate-200 border border-white/20"
-                      }`}
-                    >
-                      {prov.distanceKm} km
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Map info watermark */}
-          <div className="absolute bottom-3 left-3 z-20 text-[10px] text-slate-400 flex items-center gap-1.5 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-white/10">
-            <Layers className="w-3 h-3 text-primary" />
-            <span>Assistive Discovery Radar • Real-Time Geo-Proximity</span>
-          </div>
+                  {prov.distanceKm} km • ₹{prov.startingPriceInr}
+                </span>
+                <div
+                  className={`w-3 h-3 rotate-45 -mt-1.5 border-r-2 border-b-2 ${
+                    isSelected ? "bg-primary border-white" : "bg-white border-primary"
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       )}
 
-      {/* Selected / Hovered Provider Floating Popup Card on Map */}
-      {activePopup && (
-        <div className="absolute bottom-3 right-3 left-3 sm:left-auto sm:w-80 z-30 bg-white rounded-xl p-3.5 border border-slate-200 shadow-elevated text-secondary animate-in fade-in slide-in-from-bottom-2 duration-150">
-          <div className="flex items-start justify-between gap-2 mb-1.5">
+      {/* Selected Provider Quick Action Card Underneath Map */}
+      {selectedProvider && (
+        <div className="p-4 bg-white border-t-2 border-slate-200 space-y-3">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="flex items-center gap-1.5">
-                <h4 className="text-xs font-bold text-secondary line-clamp-1">
-                  {activePopup.businessName}
-                </h4>
-                {activePopup.isVerified && (
-                  <Badge variant="accent" className="text-[9px] py-0 px-1 shrink-0">
-                    Verified
-                  </Badge>
-                )}
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                {activePopup.location.neighborhood} • {activePopup.distanceKm} km away
+              <h4 className="text-base font-extrabold text-secondary">
+                {selectedProvider.businessName}
+              </h4>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium">
+                {selectedProvider.location.neighborhood} • {selectedProvider.distanceKm} km away
               </p>
             </div>
-            <div className="flex items-center gap-0.5 text-xs font-bold text-amber-600 shrink-0">
-              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-              <span>{activePopup.rating}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-slate-600 py-1.5 border-y border-slate-100 my-2">
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3 text-primary" />
-              <span>ETA {activePopup.estimatedResponseTime}</span>
-            </span>
-            <span className="font-semibold text-primary">
-              Starts at ₹{activePopup.startingPriceInr}
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-900 shrink-0">
+              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              {selectedProvider.rating}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
-            <Button
-              size="sm"
-              variant="outline"
-              asChild
-              className="w-1/2 text-[11px] h-8 font-semibold"
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            <span className="inline-flex items-center gap-1.5 font-bold text-amber-900">
+              <Clock className="w-4 h-4 text-amber-700" />
+              Arrives in {selectedProvider.estimatedResponseTime}
+            </span>
+            <a
+              href={`tel:${selectedProvider.phone.replace(/[^+\d]/g, "")}`}
+              className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
             >
-              <a href={`/providers/${activePopup.id}`}>View Details</a>
+              <PhoneCall className="w-3.5 h-3.5" />
+              {selectedProvider.phone}
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="outline" size="sm" asChild className="h-11 font-bold text-xs sm:text-sm">
+              <Link href={`/providers/${selectedProvider.id}`}>Full Details</Link>
             </Button>
             <Button
               size="sm"
-              onClick={() => onRequestService && onRequestService(activePopup)}
-              className="w-1/2 text-[11px] h-8 font-bold bg-primary hover:bg-primary-600 text-white"
+              onClick={() => onRequestService && onRequestService(selectedProvider)}
+              className="h-11 font-extrabold text-xs sm:text-sm bg-primary hover:bg-primary-hover text-white"
             >
-              Request Service
+              <Wrench className="w-4 h-4 mr-1.5" />
+              <span>Book Now</span>
+              <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
         </div>

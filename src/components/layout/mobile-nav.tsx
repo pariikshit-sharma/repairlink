@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Home,
   Wrench,
@@ -13,12 +13,15 @@ import {
   Building2,
   ShieldAlert,
   LayoutDashboard,
+  PlusCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { cn } from "@/lib/utils";
 
-export function MobileNav() {
+function MobileNavInner() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentTab = searchParams?.get("tab") || "";
   const { user } = useAuth();
   const role = user?.role || "user";
 
@@ -26,10 +29,16 @@ export function MobileNav() {
     user: [
       { name: "Home", href: "/", icon: Home, isActive: pathname === "/" },
       {
-        name: "Repairs",
+        name: "Find Tech",
         href: "/find-repairs",
         icon: Wrench,
         isActive: pathname === "/find-repairs" || pathname.startsWith("/providers"),
+      },
+      {
+        name: "Book Now",
+        href: "/book-repair",
+        icon: PlusCircle,
+        isActive: pathname === "/book-repair",
       },
       {
         name: "Loaners",
@@ -38,16 +47,10 @@ export function MobileNav() {
         isActive: pathname === "/temporary-support",
       },
       {
-        name: "Requests",
-        href: "/dashboard/user?tab=requests",
-        icon: Clock,
-        isActive: pathname.startsWith("/repairs"),
-      },
-      {
-        name: "Account",
+        name: "My Account",
         href: "/dashboard/user",
         icon: User,
-        isActive: pathname.startsWith("/dashboard/user"),
+        isActive: pathname.startsWith("/dashboard/user") || pathname.startsWith("/repairs"),
       },
     ],
     provider: [
@@ -56,25 +59,25 @@ export function MobileNav() {
         name: "Incoming",
         href: "/dashboard/provider?tab=incoming",
         icon: Clock,
-        isActive: pathname === "/dashboard/provider",
+        isActive: pathname === "/dashboard/provider" && (!currentTab || currentTab === "incoming"),
       },
       {
         name: "Quotes",
         href: "/dashboard/provider?tab=quotations",
         icon: FileCheck,
-        isActive: false,
+        isActive: pathname === "/dashboard/provider" && currentTab === "quotations",
       },
       {
         name: "Active",
         href: "/dashboard/provider?tab=active",
         icon: Wrench,
-        isActive: false,
+        isActive: pathname === "/dashboard/provider" && currentTab === "active",
       },
       {
         name: "Profile",
         href: "/dashboard/provider?tab=profile",
         icon: User,
-        isActive: false,
+        isActive: pathname === "/dashboard/provider" && currentTab === "profile",
       },
     ],
     institution: [
@@ -83,19 +86,20 @@ export function MobileNav() {
         name: "Requests",
         href: "/dashboard/institution?tab=requests",
         icon: Clock,
-        isActive: pathname === "/dashboard/institution",
+        isActive:
+          pathname === "/dashboard/institution" && (!currentTab || currentTab === "requests"),
       },
       {
-        name: "Pool",
+        name: "Inventory",
         href: "/dashboard/institution?tab=inventory",
         icon: Building2,
-        isActive: false,
+        isActive: pathname === "/dashboard/institution" && currentTab === "inventory",
       },
       {
         name: "Returns",
         href: "/dashboard/institution?tab=returns",
         icon: HeartHandshake,
-        isActive: false,
+        isActive: pathname === "/dashboard/institution" && currentTab === "returns",
       },
       {
         name: "Catalog",
@@ -110,25 +114,26 @@ export function MobileNav() {
         name: "Verify",
         href: "/dashboard/admin?tab=verifications",
         icon: ShieldAlert,
-        isActive: pathname === "/dashboard/admin",
+        isActive:
+          pathname === "/dashboard/admin" && (!currentTab || currentTab === "verifications"),
       },
       {
         name: "Users",
         href: "/dashboard/admin?tab=users",
         icon: User,
-        isActive: false,
+        isActive: pathname === "/dashboard/admin" && currentTab === "users",
       },
       {
         name: "Repairs",
         href: "/dashboard/admin?tab=repairs",
         icon: Wrench,
-        isActive: false,
+        isActive: pathname === "/dashboard/admin" && currentTab === "repairs",
       },
       {
         name: "Categories",
         href: "/dashboard/admin?tab=categories",
         icon: LayoutDashboard,
-        isActive: false,
+        isActive: pathname === "/dashboard/admin" && currentTab === "categories",
       },
     ],
   };
@@ -137,36 +142,38 @@ export function MobileNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]"
-      aria-label="Mobile Navigation"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t-2 border-slate-200 px-1.5 py-1.5 shadow-[0_-6px_16px_rgba(0,0,0,0.08)]"
+      aria-label="Mobile Bottom Navigation"
     >
-      <div className="flex items-center justify-around max-w-md mx-auto">
+      <div className="flex items-center justify-around max-w-lg mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.name}
               href={item.href}
+              aria-current={item.isActive ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-semibold transition-all touch-manipulation min-w-[54px]",
+                "flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-bold transition-colors touch-manipulation min-w-[60px] min-h-[48px]",
                 item.isActive
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-secondary active:scale-95"
+                  ? "text-primary bg-primary-light"
+                  : "text-slate-700 hover:text-secondary"
               )}
             >
-              <div
-                className={cn(
-                  "p-1 rounded-md transition-colors",
-                  item.isActive && "bg-primary/10 text-primary"
-                )}
-              >
-                <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={item.isActive ? 2.5 : 2} />
-              </div>
+              <Icon className="w-5 h-5" strokeWidth={item.isActive ? 2.5 : 2} />
               <span className="mt-0.5 tracking-tight line-clamp-1">{item.name}</span>
             </Link>
           );
         })}
       </div>
     </nav>
+  );
+}
+
+export function MobileNav() {
+  return (
+    <Suspense fallback={null}>
+      <MobileNavInner />
+    </Suspense>
   );
 }

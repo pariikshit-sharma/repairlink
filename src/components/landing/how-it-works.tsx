@@ -2,81 +2,70 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  FileText,
-  Search,
-  HeartHandshake,
-  CheckCircle,
-  ArrowRight,
-  ShieldCheck,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Wrench, FileText, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { H2, Lead } from "@/components/ui/typography";
-import { WORKFLOW_STEPS } from "@/lib/constants";
-import { FadeInSection, StaggerContainer, StaggerItem } from "@/components/motion/motion-primitives";
+
+const SIMPLE_STEPS = [
+  {
+    num: "1",
+    title: "Choose What Broke",
+    desc: "Tap the issue (like wheel, brake, or battery) or call our toll-free helpline. No long forms.",
+    icon: FileText,
+  },
+  {
+    num: "2",
+    title: "See Exact Price Before Work",
+    desc: "A verified technician sends a clear price list. Work only starts after you tap Approve.",
+    icon: Wrench,
+  },
+  {
+    num: "3",
+    title: "Get Fixed & Stay Mobile",
+    desc: "Technician repairs at your door — or borrow a clean hospital wheelchair if it takes longer.",
+    icon: CheckCircle2,
+  },
+];
 
 export function HowItWorks() {
-  const stepIcons = [FileText, Search, HeartHandshake, CheckCircle];
-
   return (
-    <section id="how-it-works" className="py-20 bg-surface border-b border-slate-200/80">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <FadeInSection className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <Badge variant="secondary" className="text-xs uppercase font-bold tracking-wider">
-            Simplicity & Transparency
-          </Badge>
-          <H2>How REPAIRLINK Works in 4 Steps</H2>
-          <Lead>
-            From breakdown to verified doorstep return, our coordinated flow keeps you informed and mobile every step of the way.
-          </Lead>
-        </FadeInSection>
-
-        {/* 4 Steps Horizontal / Responsive Grid */}
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-          {WORKFLOW_STEPS.map((step, idx) => {
-            const Icon = stepIcons[idx];
-            return (
-              <StaggerItem key={step.step} className="flex">
-                <div className="w-full relative bg-white rounded-2xl p-6 border border-slate-200/90 shadow-subtle hover:shadow-card transition-all duration-200 flex flex-col justify-between group">
-                {/* Step number badge */}
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-2xl font-black text-slate-200 group-hover:text-primary transition-colors">
-                    {step.step}
-                  </span>
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:text-white text-primary flex items-center justify-center transition-all duration-200">
-                    <Icon className="w-6 h-6" />
-                  </div>
-                </div>
-
-                <div className="space-y-2 mb-4">
-                  <h3 className="text-base font-bold text-secondary group-hover:text-primary transition-colors">
-                    {step.title}
-                  </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 flex items-center text-[11px] font-semibold text-primary">
-                  <span>Step {idx + 1} of 4</span>
-                  {idx < 3 && (
-                    <ArrowRight className="w-3.5 h-3.5 ml-auto text-slate-300 group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                  )}
-                </div>
-              </div>
-              </StaggerItem>
-            );
-          })}
-        </StaggerContainer>
-
-        {/* Action button beneath */}
-        <div className="mt-12 text-center">
-          <Button size="lg" asChild className="font-bold shadow-card">
+    <section id="how-it-works" className="py-8 sm:py-10 bg-white border-b border-slate-200">
+      <div className="container mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black text-secondary tracking-tight">
+              How RepairLink Works in 3 Easy Steps
+            </h2>
+            <p className="text-sm sm:text-base text-slate-700 mt-0.5">
+              Clear steps, upfront pricing, and human support whenever you need it.
+            </p>
+          </div>
+          <Button asChild size="default" className="font-extrabold h-11 px-5 shrink-0">
             <Link href="/book-repair">
-              Experience the 4-Step Booking Flow
+              <span>Start Step 1 Now</span>
+              <ArrowRight className="w-4 h-4 ml-1.5" />
             </Link>
           </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {SIMPLE_STEPS.map((step) => {
+            const Icon = step.icon;
+            return (
+              <div
+                key={step.num}
+                className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-5 sm:p-6 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="w-10 h-10 rounded-full bg-primary text-white text-lg font-black flex items-center justify-center">
+                    {step.num}
+                  </span>
+                  <Icon className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-lg font-extrabold text-secondary">{step.title}</h3>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{step.desc}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

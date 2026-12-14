@@ -389,74 +389,80 @@ function AdminDashboardContent() {
         </Card>
       </div>
 
-      {/* Main Tab Navigation */}
-      <div className="flex overflow-x-auto border-b border-slate-200 gap-5 no-scrollbar">
+      {/* Main Tab Navigation (Clear Pill Buttons) */}
+      <div className="flex flex-wrap gap-2.5">
         <button
+          type="button"
           onClick={() => setActiveTab("verifications")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors flex items-center gap-2 ${
             activeTab === "verifications"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Verification Queue</span>
           {pendingVerifications.length > 0 && (
-            <Badge variant="warning" className="text-[10px] px-1.5 py-0 h-4">
+            <Badge variant="warning" className="text-xs px-2 py-0">
               {pendingVerifications.length}
             </Badge>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("users")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors ${
             activeTab === "users"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
-          <span>Users & Moderation ({accounts.length})</span>
+          <span>Users &amp; Moderation ({accounts.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("repairs")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors ${
             activeTab === "repairs"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Repair Monitor ({repairRequests.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("temporary")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors ${
             activeTab === "temporary"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Temporary Support ({tempRequests.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("categories")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors ${
             activeTab === "categories"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Platform Categories ({categories.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("activity")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors ${
             activeTab === "activity"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Platform Activity</span>

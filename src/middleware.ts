@@ -8,11 +8,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match all request paths except for:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public files (images, icons)
+     * Match all request paths except static files, images, and PWA assets
      */
     "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest|images/.*|icons/.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],

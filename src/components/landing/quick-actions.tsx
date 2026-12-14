@@ -5,127 +5,103 @@ import Link from "next/link";
 import {
   Disc,
   OctagonAlert,
+  Zap,
   BatteryCharging,
   Armchair,
   Hammer,
   ShieldCheck,
-  ChevronRight,
-  Flame,
+  HelpCircle,
+  Clock,
+  ArrowRight,
 } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { StaggerContainer, StaggerItem } from "@/components/motion/motion-primitives";
+import { PROBLEM_CATEGORIES } from "@/lib/data/providers";
 
-const ISSUE_CATEGORIES = [
-  {
-    name: "Wheel & Tire Damage",
-    desc: "Punctures, bearing lock, spoke damage",
-    icon: Disc,
-    color: "text-primary bg-primary/10",
-    badge: "Fast Track",
-  },
-  {
-    name: "Brake Malfunction",
-    desc: "Slack cables, lever failure, locking issue",
-    icon: OctagonAlert,
-    color: "text-amber-600 bg-amber-50",
-    badge: "High Priority",
-  },
-  {
-    name: "Motor & Battery Failure",
-    desc: "Power chair drain, joystick glitch, wiring",
-    icon: BatteryCharging,
-    color: "text-primary bg-primary/10",
-    badge: "EV Diagnostic",
-  },
-  {
-    name: "Seat & Cushion Damage",
-    desc: "Pressure foam tear, sling replacement",
-    icon: Armchair,
-    color: "text-emerald-600 bg-emerald-50",
-    badge: "Ergonomic",
-  },
-  {
-    name: "Frame & Structural Weld",
-    desc: "Bent footrest, axle alignment, crack",
-    icon: Hammer,
-    color: "text-secondary bg-secondary/10",
-    badge: "Heavy Duty",
-  },
-  {
-    name: "Annual General Service",
-    desc: "Full safety tuneup, lubrication, inspection",
-    icon: ShieldCheck,
-    color: "text-primary bg-primary/10",
-    badge: "Preventive",
-  },
-];
+const ICON_MAP: Record<string, React.ElementType> = {
+  Disc,
+  OctagonAlert,
+  Zap,
+  BatteryCharging,
+  Armchair,
+  Hammer,
+  ShieldCheck,
+  HelpCircle,
+};
+
+const TILE_ACCENTS: Record<string, string> = {
+  wheel_damage: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  brake_malfunction: "bg-amber-50 text-amber-800 border-amber-200",
+  motor_electrical: "bg-sky-50 text-sky-800 border-sky-200",
+  battery_issue: "bg-purple-50 text-purple-800 border-purple-200",
+  seat_cushion: "bg-teal-50 text-teal-800 border-teal-200",
+  frame_damage: "bg-rose-50 text-rose-800 border-rose-200",
+  general_servicing: "bg-blue-50 text-blue-800 border-blue-200",
+  other: "bg-slate-100 text-slate-800 border-slate-200",
+};
 
 export function QuickActions() {
   return (
-    <section className="py-12 bg-surface border-b border-slate-200/80">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+    <section className="py-8 sm:py-10 bg-background border-b border-slate-200">
+      <div className="container mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="p-1 rounded-md bg-accent text-accent-foreground">
-                <Flame className="w-4 h-4 text-emerald-700" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                Blinkit-Style Instant Triage
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-secondary tracking-tight">
-              Select Your Wheelchair Issue
+            <h2 className="text-xl sm:text-2xl font-black text-secondary tracking-tight">
+              What&apos;s Wrong With Your Wheelchair?
             </h2>
+            <p className="text-sm sm:text-base text-slate-700 mt-0.5">
+              Tap a problem below to immediately see technicians who can fix it.
+            </p>
           </div>
+
           <Link
             href="/find-repairs"
-            className="text-xs font-bold text-primary hover:text-primary-700 inline-flex items-center gap-1 group self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline shrink-0"
           >
-            <span>Explore All Diagnostic Categories</span>
-            <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            <span>View All Technicians</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* 6 Category Cards Grid */}
-        <StaggerContainer className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-          {ISSUE_CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
+        {/* Blinkit-style 8-Tile Category Grid (Big, High-Contrast, Easy to Tap) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          {PROBLEM_CATEGORIES.map((cat) => {
+            const Icon = ICON_MAP[cat.iconName] || HelpCircle;
+            const iconStyle = TILE_ACCENTS[cat.id] || TILE_ACCENTS.other;
+
             return (
-              <StaggerItem key={cat.name}>
-                <Link
-                  href={`/find-repairs?issue=${encodeURIComponent(cat.name)}`}
-                  className="block h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
-                >
-                  <Card
-                    hoverEffect
-                    className="h-full p-4 flex flex-col justify-between border-slate-200/80 hover:border-primary/40 bg-white transition-all duration-200"
+              <Link
+                key={cat.id}
+                href={`/find-repairs?category=${encodeURIComponent(cat.name)}`}
+                className="group rounded-2xl bg-white border-2 border-slate-200 hover:border-primary p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-subtle hover:shadow-card transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div
+                    className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${iconStyle}`}
                   >
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <div
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${cat.color}`}
-                        >
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <Badge variant="outline" className="text-[9px] px-1.5 py-0">
-                          {cat.badge}
-                        </Badge>
-                      </div>
-                      <h3 className="text-xs sm:text-sm font-bold text-secondary group-hover:text-primary transition-colors leading-snug">
-                        {cat.name}
-                      </h3>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-2 line-clamp-2">
-                      {cat.desc}
-                    </p>
-                  </Card>
-                </Link>
-              </StaggerItem>
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-secondary text-xs font-bold">
+                    <Clock className="w-3 h-3 text-primary" />
+                    {cat.estimatedTriage}
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-base font-extrabold text-secondary group-hover:text-primary transition-colors">
+                    {cat.shortName}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-snug">
+                    {cat.description}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-extrabold text-primary">
+                  <span>Find Technician</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
             );
           })}
-        </StaggerContainer>
+        </div>
       </div>
     </section>
   );

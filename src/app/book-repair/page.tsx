@@ -1,50 +1,43 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Wrench,
-  Disc,
-  OctagonAlert,
-  Zap,
-  BatteryCharging,
-  Armchair,
-  Hammer,
-  ShieldCheck,
-  HelpCircle,
   Camera,
-  Upload,
   CheckCircle2,
   X,
   ArrowRight,
   ArrowLeft,
   MapPin,
-  Clock,
   Home,
   Building,
   Sparkles,
   Loader2,
-  AlertCircle,
+  Disc,
+  Wrench,
+  PhoneCall,
 } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { PROBLEM_CATEGORIES, MOCK_PROVIDERS } from "@/lib/data/providers";
-import { ServicePreference } from "@/lib/supabase/types";
+import { ServicePreference, WheelchairUserDetails } from "@/lib/supabase/types";
 import { useRepairs } from "@/context/repair-context";
 import { useAuth } from "@/context/auth-context";
+import { useAccessibility } from "@/context/accessibility-context";
+import { APP_CONFIG } from "@/lib/constants";
 import { toast } from "sonner";
 
-const USER_WHEELCHAIRS = [
+const FALLBACK_WHEELCHAIRS = [
   {
     id: "wc-1",
     type: "Manual Active",
     brand: "Ottobock",
     model: "Zenit R (Rigid Frame)",
     serial: "#OB-2024-8841",
-    specs: "40cm seat width • 24-inch pneumatic wheels",
+    specs: "40 cm seat • 24-inch rear wheels",
     isPrimary: true,
   },
   {
@@ -53,9 +46,17 @@ const USER_WHEELCHAIRS = [
     brand: "Karma",
     model: "Ergo Stand 100",
     serial: "#KM-2023-4102",
-    specs: "24V 20Ah Lithium • Joystick control",
+    specs: "24V Lithium battery • Joystick control",
     isPrimary: false,
   },
+];
+
+const QUICK_SYMPTOMS = [
+  "Wheel is wobbling or tire is flat",
+  "Brakes are loose or not holding",
+  "Battery drains quickly or won't charge",
+  "Joystick / motor not responding",
+  "Seat cushion or footrest is broken",
 ];
 
 function BookRepairWizardContent() {
@@ -66,73 +67,101 @@ function BookRepairWizardContent() {
 
   const { createRepairRequest } = useRepairs();
   const { user } = useAuth();
+  const { locality } = useAccessibility();
 
-  // Wizard Step State (1 to 7)
+  const userDetails = (user?.details as WheelchairUserDetails | undefined) || undefined;
+
+  // Include user's registered wheelchair from profile if present
+  const wheelchairOptions = useMemo(() => {
+    if (userDetails?.wheelchair_type) {
+      const userChair = {
+        id: userDetails.id || "wc-user",
+        type: userDetails.wheelchair_type,
+        brand: userDetails.wheelchair_brand || "My Registered",
+        model: userDetails.wheelchair_model || "Wheelchair",
+        serial: "#REGISTERED",
+        specs: userDetails.device_description || "From your RepairLink profile",
+        isPrimary: true,
+      };
+      return [userChair, ...FALLBACK_WHEELCHAIRS.map((w) => ({ ...w, isPrimary: false }))];
+    }
+    return FALLBACK_WHEELCHAIRS;
+  }, [userDetails]);
+
+  // Clear 3-Step Flow (All steps directly clickable!)
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Step 1: Wheelchair Selection
-  const [selectedWheelchairId, setSelectedWheelchairId] = useState(USER_WHEELCHAIRS[0].id);
-
-  // Step 2: Issue Category
-  const [selectedCategory, setSelectedCategory] = useState(preselectedCategory || "Wheel damage");
-
-  // Step 3: Malfunction Description
+  const [selectedWheelchairId, setSelectedWheelchairId] = useState(wheelchairOptions[0].id);
+  const [selectedCategory, setSelectedCategory] = useState(
+    preselectedCategory || "Wheel damage"
+  );
   const [description, setDescription] = useState("");
-  const [symptomOnset, setSymptomOnset] = useState("Past 24 hours");
-
-  // Step 4: Images
   const [images, setImages] = useState<string[]>([]);
 
-  // Step 5: Provider Selection
   const [providerSelectionMode, setProviderSelectionMode] = useState<"auto" | "specific">(
     preselectedProviderId ? "specific" : "auto"
   );
-  const [selectedProviderId, setSelectedProviderId] = useState(preselectedProviderId || MOCK_PROVIDERS[0].id);
-
-  // Step 6: Service Preference
-  const [servicePreference, setServicePreference] = useState<ServicePreference>("at_home");
-  const [serviceAddress, setServiceAddress] = useState(
-    user?.profile?.address || "B-42, South Extension Part 1, New Delhi 110049"
+  const [selectedProviderId, setSelectedProviderId] = useState(
+    preselectedProviderId || MOCK_PROVIDERS[0].id
   );
+
+  const [servicePreference, setServicePreference] = useState<ServicePreference>("at_home");
+  const [serviceAddress, setServiceAddress] = useState(user?.profile?.address || locality);
   const [urgency, setUrgency] = useState<"standard" | "urgent" | "emergency">("urgent");
 
+  // Sync user's wheelchair & address once AuthContext hydrates
+  useEffect(() => {
+    setSelectedWheelchairId(wheelchairOptions[0].id);
+  }, [wheelchairOptions]);
+
+  useEffect(() => {
+    if (user?.profile?.address) {
+      setServiceAddress(user.profile.address);
+    } else if (locality) {
+      setServiceAddress(locality);
+    }
+  }, [user?.profile?.address, locality]);
+
   const selectedWheelchair =
-    USER_WHEELCHAIRS.find((w) => w.id === selectedWheelchairId) || USER_WHEELCHAIRS[0];
+    wheelchairOptions.find((w) => w.id === selectedWheelchairId) || wheelchairOptions[0];
 
   const selectedProvider =
     providerSelectionMode === "specific"
       ? MOCK_PROVIDERS.find((p) => p.id === selectedProviderId) || MOCK_PROVIDERS[0]
       : null;
 
-  // Handle Photo Upload
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const fileName = e.target.files[0].name;
-      setImages([...images, fileName]);
+      setImages((prev) => [...prev, fileName]);
       toast.success(`Photo "${fileName}" attached.`);
     }
   };
 
   const removeImage = (index: number) => {
-    setImages(images.filter((_, i) => i !== index));
+    setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Step Validation Check
-  const canProceed = () => {
-    if (currentStep === 1) return !!selectedWheelchairId;
-    if (currentStep === 2) return !!selectedCategory;
-    if (currentStep === 3) return description.trim().length >= 10;
-    if (currentStep === 4) return true; // Optional images
-    if (currentStep === 5) return true;
-    if (currentStep === 6) return serviceAddress.trim().length >= 5;
-    return true;
+  const addSymptomPhrase = (phrase: string) => {
+    setDescription((prev) => {
+      if (!prev.trim()) return phrase;
+      if (prev.includes(phrase)) return prev;
+      return `${prev.trim()}. ${phrase}`;
+    });
   };
 
-  // Step 7: Final Submit
+  const canProceedStep1 = !!selectedWheelchairId && !!selectedCategory;
+  const canProceedStep2 = description.trim().length >= 5;
+  const canSubmit = serviceAddress.trim().length >= 4;
+
   const handleSubmitBooking = async () => {
-    setIsSubmitting(true);
+    if (!canSubmit) {
+      toast.error("Please enter your address or area so the technician can reach you.");
+      return;
+    }
 
+    setIsSubmitting(true);
     try {
       const ticketNumber = await createRepairRequest({
         wheelchair: {
@@ -142,548 +171,489 @@ function BookRepairWizardContent() {
           serial: selectedWheelchair.serial,
         },
         issueCategory: selectedCategory,
-        description: `${description} (Onset: ${symptomOnset})`,
+        description: description.trim() || `${selectedCategory} repair requested`,
         images,
-        userId: user?.id || undefined,
+        userId: user?.id,
         userName: user?.profile?.full_name || (user?.email ? user.email.split("@")[0] : undefined),
         userPhone: user?.profile?.phone || undefined,
         providerId: selectedProvider ? selectedProvider.id : null,
-        providerName: selectedProvider ? selectedProvider.businessName : "Auto-Match (Nearest Verified Provider)",
+        providerName: selectedProvider
+          ? selectedProvider.businessName
+          : "Auto-Match (Nearest Verified Technician)",
         servicePreference,
-        serviceAddress,
+        serviceAddress: serviceAddress.trim(),
         urgency,
       });
 
-      setIsSubmitting(false);
       router.push(`/repairs/${ticketNumber}`);
-    } catch (err) {
+    } catch {
+      toast.error("Could not submit booking. Please try again.");
+    } finally {
       setIsSubmitting(false);
-      toast.error("Booking submission failed. Please try again.");
     }
   };
 
-  const stepTitles = [
-    "Select Wheelchair",
-    "Issue Category",
-    "Describe Issue",
-    "Attach Photos",
-    "Select Provider",
-    "Service Preference",
-    "Review & Confirm",
+  const stepTabs = [
+    { num: 1, title: "1. Chair & Problem" },
+    { num: 2, title: "2. Details & Photo" },
+    { num: 3, title: "3. Address & Confirm" },
   ];
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Wizard Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+    <div className="container mx-auto max-w-4xl px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      {/* Header + Phone Help */}
+      <div className="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Badge variant="default" className="text-xs">
-              7-Step Repair Lifecycle Wizard
-            </Badge>
-            <span className="text-xs text-muted-foreground">Step {currentStep} of 7</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-secondary tracking-tight">
-            Book Wheelchair Service
+          <h1 className="text-2xl sm:text-3xl font-black text-secondary tracking-tight">
+            Book a Wheelchair Repair
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Complete diagnostics intake for rapid doorstep technician matching & repair management.
+          <p className="text-sm sm:text-base text-slate-700 mt-0.5">
+            3 quick steps. You will approve the price before any work starts.
           </p>
         </div>
 
-        <Button variant="ghost" size="sm" asChild className="text-xs font-semibold self-start sm:self-auto">
-          <Link href="/dashboard/user">Cancel & Return to Dashboard</Link>
-        </Button>
-      </div>
-
-      {/* 7-Step Visual Progress Tracker */}
-      <div className="space-y-2">
-        <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-          {stepTitles.map((title, idx) => {
-            const stepNum = idx + 1;
-            const isCompleted = stepNum < currentStep;
-            const isCurrent = stepNum === currentStep;
-
-            return (
-              <div key={stepNum} className="flex flex-col items-center">
-                <div
-                  className={`w-full h-2 rounded-full transition-all ${
-                    isCompleted
-                      ? "bg-emerald-500"
-                      : isCurrent
-                      ? "bg-primary"
-                      : "bg-slate-200"
-                  }`}
-                />
-                <span
-                  className={`text-[9px] sm:text-[10px] font-semibold mt-1.5 hidden md:block text-center line-clamp-1 ${
-                    isCurrent ? "text-primary font-bold" : "text-muted-foreground"
-                  }`}
-                >
-                  {stepNum}. {title}
-                </span>
-              </div>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`tel:${APP_CONFIG.supportPhone.replace(/[^+\d]/g, "")}`}
+            className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm font-extrabold"
+          >
+            <PhoneCall className="w-4 h-4 text-primary" />
+            <span>Call for Help</span>
+          </a>
+          <Button variant="outline" size="sm" asChild className="h-11 font-bold text-xs sm:text-sm">
+            <Link href="/find-repairs">Browse Technicians</Link>
+          </Button>
         </div>
       </div>
 
-      {/* Main Step Card */}
-      <Card className="border-slate-200 shadow-elevated bg-white">
+      {/* Clickable Step Tabs (Nothing Hidden!) */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {stepTabs.map((tab) => {
+          const isCurrent = currentStep === tab.num;
+          const isPassed = currentStep > tab.num;
+          return (
+            <button
+              key={tab.num}
+              type="button"
+              onClick={() => setCurrentStep(tab.num)}
+              className={`p-3 sm:p-4 rounded-2xl border-2 text-left transition-colors ${
+                isCurrent
+                  ? "border-primary bg-primary text-white font-extrabold shadow-sm"
+                  : isPassed
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-950 font-bold"
+                  : "border-slate-200 bg-white text-secondary font-bold hover:border-slate-300"
+              }`}
+            >
+              <span className="text-xs sm:text-sm block">{tab.title}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Card */}
+      <Card className="border-2 border-slate-200 shadow-card bg-white rounded-2xl">
         <CardHeader className="border-b border-slate-100 pb-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                Step {currentStep} of 7
-              </span>
-              <CardTitle className="text-xl sm:text-2xl mt-0.5">
-                {stepTitles[currentStep - 1]}
-              </CardTitle>
-            </div>
-            <Badge variant="outline" className="text-xs font-bold">
-              {currentStep === 7 ? "Final Confirmation" : "Diagnostic Intake"}
-            </Badge>
-          </div>
+          <CardTitle className="text-xl sm:text-2xl font-black text-secondary">
+            {currentStep === 1 && "Step 1: Pick Your Wheelchair & What Broke"}
+            {currentStep === 2 && "Step 2: Tell Us What Happened & Choose Technician"}
+            {currentStep === 3 && "Step 3: Where Should We Come? Review & Book"}
+          </CardTitle>
         </CardHeader>
 
         <CardContent className="pt-6 space-y-6">
-          {/* STEP 1: SELECT REGISTERED WHEELCHAIR */}
+          {/* STEP 1 */}
           {currentStep === 1 && (
-            <div className="space-y-4">
-              <p className="text-xs text-muted-foreground">
-                Choose the wheelchair requiring service from your registered devices:
-              </p>
+            <div className="space-y-6">
+              <div className="space-y-3">
+                <label className="block text-sm font-extrabold text-secondary">
+                  Which wheelchair needs repair?
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {wheelchairOptions.map((wc) => {
+                    const selected = selectedWheelchairId === wc.id;
+                    return (
+                      <button
+                        key={wc.id}
+                        type="button"
+                        onClick={() => setSelectedWheelchairId(wc.id)}
+                        className={`p-4 rounded-2xl border-2 text-left transition-colors flex flex-col justify-between gap-2 ${
+                          selected
+                            ? "border-primary bg-primary-light/50 ring-2 ring-primary/20"
+                            : "border-slate-200 bg-white hover:border-slate-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="w-10 h-10 rounded-xl bg-primary-light text-primary flex items-center justify-center">
+                            <Disc className="w-5 h-5" />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {wc.isPrimary && (
+                              <Badge variant="accent" className="text-xs font-bold">
+                                Your Chair
+                              </Badge>
+                            )}
+                            {selected && <CheckCircle2 className="w-5 h-5 text-primary" />}
+                          </div>
+                        </div>
+                        <div>
+                          <h4 className="text-base font-extrabold text-secondary">
+                            {wc.brand} {wc.model}
+                          </h4>
+                          <p className="text-xs sm:text-sm font-semibold text-primary mt-0.5">
+                            {wc.type}
+                          </p>
+                          <p className="text-xs text-slate-600 mt-1">{wc.specs}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {USER_WHEELCHAIRS.map((wc) => (
-                  <button
-                    key={wc.id}
-                    type="button"
-                    onClick={() => setSelectedWheelchairId(wc.id)}
-                    className={`p-4 rounded-xl border text-left transition-all relative flex flex-col justify-between ${
-                      selectedWheelchairId === wc.id
-                        ? "border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm"
-                        : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
-                        <Disc className="w-5 h-5" />
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        {wc.isPrimary && (
-                          <Badge variant="accent" className="text-[9px] py-0 px-1 font-bold">
-                            Primary
-                          </Badge>
-                        )}
-                        {selectedWheelchairId === wc.id && (
-                          <CheckCircle2 className="w-4 h-4 text-primary" />
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-bold text-secondary">{wc.brand} {wc.model}</h4>
-                      <Badge variant="outline" className="text-[10px] mt-1">
-                        {wc.type}
-                      </Badge>
-                      <p className="text-xs text-muted-foreground mt-2">{wc.specs}</p>
-                      <p className="text-[10px] text-slate-400 font-mono mt-1">{wc.serial}</p>
-                    </div>
-                  </button>
-                ))}
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <label className="block text-sm font-extrabold text-secondary">
+                  What is the problem?
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {PROBLEM_CATEGORIES.map((cat) => {
+                    const selected = selectedCategory === cat.name;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.name)}
+                        className={`p-3.5 rounded-xl border-2 text-left transition-colors ${
+                          selected
+                            ? "border-primary bg-primary-light text-primary font-extrabold"
+                            : "border-slate-200 bg-white text-secondary hover:border-slate-300 font-bold"
+                        }`}
+                      >
+                        <span className="text-sm block">{cat.shortName}</span>
+                        <span className="text-xs text-slate-600 font-medium line-clamp-1 mt-0.5">
+                          {cat.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
 
-          {/* STEP 2: SELECT ISSUE CATEGORY */}
+          {/* STEP 2 */}
           {currentStep === 2 && (
-            <div className="space-y-4">
-              <p className="text-xs text-muted-foreground">
-                Select the primary component experiencing malfunction:
-              </p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {PROBLEM_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.name)}
-                    className={`p-3.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-2 ${
-                      selectedCategory === cat.name
-                        ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20 font-bold shadow-sm"
-                        : "border-slate-200 bg-white text-secondary hover:border-slate-300"
-                    }`}
-                  >
-                    <span className="text-xs font-bold leading-tight">{cat.name}</span>
-                    <span className="text-[10px] text-muted-foreground line-clamp-1">{cat.description}</span>
-                  </button>
-                ))}
+            <div className="space-y-6">
+              {/* 1-tap symptom chips for seniors who don't want to type much */}
+              <div className="space-y-2.5">
+                <label className="block text-sm font-extrabold text-secondary">
+                  Tap common problems (adds to your description automatically):
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_SYMPTOMS.map((sym) => (
+                    <button
+                      key={sym}
+                      type="button"
+                      onClick={() => addSymptomPhrase(sym)}
+                      className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-primary-light hover:text-primary border border-slate-300 text-xs sm:text-sm font-bold text-secondary transition-colors"
+                    >
+                      + {sym}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
 
-          {/* STEP 3: DESCRIBE MALFUNCTION */}
-          {currentStep === 3 && (
-            <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-secondary">
-                  Describe what went wrong and specific symptoms *
+                <label
+                  htmlFor="repair-description-box"
+                  className="block text-sm font-extrabold text-secondary"
+                >
+                  Describe what went wrong *
                 </label>
                 <textarea
-                  rows={4}
-                  required
-                  className="flex w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  placeholder="e.g. While rolling down an access ramp, the left rear wheel made a grinding sound. When inspecting, 2 spokes appear loose and the rim rubs against the frame..."
+                  id="repair-description-box"
+                  rows={3}
+                  className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm sm:text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="Tap one of the buttons above or type in simple words..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />
-                <span className="text-[11px] text-muted-foreground">
-                  Minimum 10 characters ({description.trim().length}/10 required)
+                <span className="text-xs font-semibold text-slate-600">
+                  {description.trim().length >= 5
+                    ? "✓ Ready"
+                    : "Please tap a quick option above or type at least 5 letters"}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
-                    When did this issue begin?
-                  </label>
-                  <select
-                    className="flex h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    value={symptomOnset}
-                    onChange={(e) => setSymptomOnset(e.target.value)}
-                  >
-                    <option value="Just now (Sudden breakdown)">Just now (Sudden breakdown)</option>
-                    <option value="Past 24 hours">Past 24 hours</option>
-                    <option value="1-3 days ago">1-3 days ago</option>
-                    <option value="Over a week (Gradual wear)">Over a week (Gradual wear)</option>
-                  </select>
+              {/* Photo Attachment */}
+              <div className="space-y-2 pt-2 border-t border-slate-100">
+                <label className="block text-sm font-extrabold text-secondary">
+                  Attach a Photo (Optional — helps technician bring right parts)
+                </label>
+                <div className="relative border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center hover:bg-slate-50 cursor-pointer flex flex-col items-center justify-center">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    aria-label="Attach damage photo"
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                  <Camera className="w-7 h-7 text-primary mb-1.5" />
+                  <p className="text-sm font-bold text-secondary">Tap here to add a photo</p>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
-                    Urgency Level
-                  </label>
-                  <select
-                    className="flex h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    value={urgency}
-                    onChange={(e) => setUrgency(e.target.value as any)}
-                  >
-                    <option value="urgent">Urgent (&lt; 2-4 Hours Target)</option>
-                    <option value="emergency">Roadside Emergency SOS</option>
-                    <option value="standard">Standard (Next 24 Hours)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4: UPLOAD SUPPORTING IMAGES */}
-          {currentStep === 4 && (
-            <div className="space-y-4">
-              <p className="text-xs text-muted-foreground">
-                Attaching clear photos of the damaged area allows technicians to bring exact replacement parts:
-              </p>
-
-              <div className="relative border-2 border-dashed border-slate-300 hover:border-primary/60 rounded-2xl p-6 text-center hover:bg-slate-50 transition-all cursor-pointer flex flex-col items-center justify-center min-h-[140px]">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
-                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-2">
-                  <Camera className="w-6 h-6" />
-                </div>
-                <p className="text-xs font-bold text-secondary">
-                  Click or drag damage photos here
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  JPG, PNG, WebP up to 10MB per image
-                </p>
-              </div>
-
-              {images.length > 0 ? (
-                <div className="space-y-2">
-                  <span className="text-xs font-semibold text-secondary">
-                    Attached Files ({images.length}):
-                  </span>
-                  <div className="flex flex-wrap gap-2">
+                {images.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {images.map((img, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50 text-xs text-secondary font-medium"
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-secondary"
                       >
                         <span>{img}</span>
-                        <X
-                          className="w-3.5 h-3.5 text-error cursor-pointer hover:text-red-700"
+                        <button
+                          type="button"
                           onClick={() => removeImage(idx)}
-                        />
+                          aria-label={`Remove ${img}`}
+                          className="text-rose-700"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
                       </div>
                     ))}
                   </div>
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground italic">
-                  No photos attached yet. You can proceed without photos if not available.
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* STEP 5: SELECT REPAIR PROVIDER */}
-          {currentStep === 5 && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setProviderSelectionMode("auto")}
-                  className={`flex-1 p-3.5 rounded-xl border text-left transition-all ${
-                    providerSelectionMode === "auto"
-                      ? "border-primary bg-primary/10 text-primary font-bold shadow-sm"
-                      : "border-slate-200 bg-white text-secondary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-emerald-600" />
-                    <span className="text-xs font-bold">Auto-Match Nearest Technician (Recommended)</span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    System routes your ticket to the highest-rated available provider in your zone.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setProviderSelectionMode("specific")}
-                  className={`flex-1 p-3.5 rounded-xl border text-left transition-all ${
-                    providerSelectionMode === "specific"
-                      ? "border-primary bg-primary/10 text-primary font-bold shadow-sm"
-                      : "border-slate-200 bg-white text-secondary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-bold">Choose Specific Provider</span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    Select a dedicated workshop based on past servicing or recommendations.
-                  </p>
-                </button>
+                )}
               </div>
 
-              {providerSelectionMode === "specific" && (
-                <div className="space-y-2 pt-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
-                    Select Certified Service Partner
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Technician Choice */}
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <label className="block text-sm font-extrabold text-secondary">
+                  Who should fix your wheelchair?
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setProviderSelectionMode("auto")}
+                    className={`p-4 rounded-xl border-2 text-left transition-colors ${
+                      providerSelectionMode === "auto"
+                        ? "border-primary bg-primary-light text-primary font-bold"
+                        : "border-slate-200 bg-white text-secondary"
+                    }`}
+                  >
+                    <p className="text-sm font-extrabold flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4" />
+                      Send Nearest Verified Technician
+                    </p>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Fastest option — we pick the closest top-rated technician.
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProviderSelectionMode("specific")}
+                    className={`p-4 rounded-xl border-2 text-left transition-colors ${
+                      providerSelectionMode === "specific"
+                        ? "border-primary bg-primary-light text-primary font-bold"
+                        : "border-slate-200 bg-white text-secondary"
+                    }`}
+                  >
+                    <p className="text-sm font-extrabold flex items-center gap-1.5">
+                      <Wrench className="w-4 h-4" />
+                      Let Me Choose a Technician
+                    </p>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Pick a specific repair shop from the list below.
+                    </p>
+                  </button>
+                </div>
+
+                {providerSelectionMode === "specific" && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                     {MOCK_PROVIDERS.map((prov) => (
                       <button
                         key={prov.id}
                         type="button"
                         onClick={() => setSelectedProviderId(prov.id)}
-                        className={`p-3 rounded-xl border text-left transition-all flex items-start justify-between ${
+                        className={`p-3.5 rounded-xl border-2 text-left flex items-start justify-between gap-2 ${
                           selectedProviderId === prov.id
-                            ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                            ? "border-primary bg-primary-light/40"
                             : "border-slate-200 bg-white"
                         }`}
                       >
                         <div>
-                          <p className="text-xs font-bold text-secondary">{prov.businessName}</p>
-                          <p className="text-[11px] text-muted-foreground">
-                            {prov.location.neighborhood} • {prov.distanceKm} km away
+                          <p className="text-sm font-extrabold text-secondary">
+                            {prov.businessName}
                           </p>
-                          <span className="text-[10px] text-primary font-semibold">
-                            ETA {prov.estimatedResponseTime} • Rating {prov.rating} ★
-                          </span>
+                          <p className="text-xs text-slate-600">
+                            {prov.distanceKm} km away • Starts ₹{prov.startingPriceInr}
+                          </p>
+                          <p className="text-xs font-bold text-primary">
+                            ETA {prov.estimatedResponseTime} • ★ {prov.rating}
+                          </p>
                         </div>
                         {selectedProviderId === prov.id && (
-                          <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
                         )}
                       </button>
                     ))}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
 
-          {/* STEP 6: SELECT SERVICE PREFERENCE */}
-          {currentStep === 6 && (
-            <div className="space-y-4">
-              <label className="block text-xs font-bold uppercase tracking-wider text-secondary">
-                Select Service Delivery Preference *
-              </label>
+          {/* STEP 3 */}
+          {currentStep === 3 && (
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <label className="block text-sm font-extrabold text-secondary">
+                  Where should the repair happen?
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setServicePreference("at_home")}
+                    className={`p-4 rounded-xl border-2 text-left transition-colors ${
+                      servicePreference === "at_home"
+                        ? "border-primary bg-primary-light text-primary font-bold"
+                        : "border-slate-200 bg-white text-secondary"
+                    }`}
+                  >
+                    <Home className="w-5 h-5 mb-1.5" />
+                    <p className="text-sm font-extrabold">At My Home</p>
+                    <p className="text-xs text-slate-600 mt-0.5">Technician comes to your door</p>
+                  </button>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* At Home */}
-                <button
-                  type="button"
-                  onClick={() => setServicePreference("at_home")}
-                  className={`p-4 rounded-xl border text-left transition-all ${
-                    servicePreference === "at_home"
-                      ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20 font-bold"
-                      : "border-slate-200 bg-white text-secondary"
-                  }`}
-                >
-                  <Home className="w-5 h-5 mb-2 text-primary" />
-                  <p className="text-xs font-bold">At-Home Service</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Technician visits your doorstep with toolkits & parts
-                  </p>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setServicePreference("workshop")}
+                    className={`p-4 rounded-xl border-2 text-left transition-colors ${
+                      servicePreference === "workshop"
+                        ? "border-primary bg-primary-light text-primary font-bold"
+                        : "border-slate-200 bg-white text-secondary"
+                    }`}
+                  >
+                    <Wrench className="w-5 h-5 mb-1.5" />
+                    <p className="text-sm font-extrabold">At Workshop</p>
+                    <p className="text-xs text-slate-600 mt-0.5">Bring chair to shop</p>
+                  </button>
 
-                {/* Workshop */}
-                <button
-                  type="button"
-                  onClick={() => setServicePreference("workshop")}
-                  className={`p-4 rounded-xl border text-left transition-all ${
-                    servicePreference === "workshop"
-                      ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20 font-bold"
-                      : "border-slate-200 bg-white text-secondary"
-                  }`}
-                >
-                  <Wrench className="w-5 h-5 mb-2 text-primary" />
-                  <p className="text-xs font-bold">Workshop Service</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Deliver wheelchair to the provider station
-                  </p>
-                </button>
-
-                {/* Institutional */}
-                <button
-                  type="button"
-                  onClick={() => setServicePreference("institutional")}
-                  className={`p-4 rounded-xl border text-left transition-all ${
-                    servicePreference === "institutional"
-                      ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20 font-bold"
-                      : "border-slate-200 bg-white text-secondary"
-                  }`}
-                >
-                  <Building className="w-5 h-5 mb-2 text-primary" />
-                  <p className="text-xs font-bold">Institutional Service</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Hospital or rehabilitation center service counter
-                  </p>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setServicePreference("institutional")}
+                    className={`p-4 rounded-xl border-2 text-left transition-colors ${
+                      servicePreference === "institutional"
+                        ? "border-primary bg-primary-light text-primary font-bold"
+                        : "border-slate-200 bg-white text-secondary"
+                    }`}
+                  >
+                    <Building className="w-5 h-5 mb-1.5" />
+                    <p className="text-sm font-extrabold">Hospital Counter</p>
+                    <p className="text-xs text-slate-600 mt-0.5">Rehab centre repair desk</p>
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-1.5 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
-                  label="Service Address / Landmark *"
+                  label="Your Address or Landmark *"
                   required
                   value={serviceAddress}
                   onChange={(e) => setServiceAddress(e.target.value)}
-                  placeholder="Street address, house number, area, postal code"
+                  placeholder="House number, street, locality"
                   startIcon={<MapPin className="w-4 h-4 text-primary" />}
+                  className="h-12 text-sm"
                 />
-              </div>
-            </div>
-          )}
 
-          {/* STEP 7: REVIEW AND SUBMIT */}
-          {currentStep === 7 && (
-            <div className="space-y-4">
-              <p className="text-xs text-muted-foreground">
-                Review your repair diagnostic summary before generating the service ticket:
-              </p>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-muted-foreground">Wheelchair Device:</span>
-                  <strong className="text-secondary">
-                    {selectedWheelchair.brand} {selectedWheelchair.model} ({selectedWheelchair.type})
-                  </strong>
-                </div>
-
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-muted-foreground">Problem Category:</span>
-                  <Badge variant="default" className="text-[10px]">
-                    {selectedCategory}
-                  </Badge>
-                </div>
-
-                <div className="pb-2 border-b border-slate-200">
-                  <span className="text-muted-foreground block mb-1">Description:</span>
-                  <p className="text-secondary bg-white p-2.5 rounded-lg border border-slate-200">
-                    {description}
-                  </p>
-                </div>
-
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-muted-foreground">Attached Photos:</span>
-                  <span className="font-semibold text-secondary">
-                    {images.length > 0 ? `${images.length} files attached` : "None"}
-                  </span>
-                </div>
-
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-muted-foreground">Assigned Provider:</span>
-                  <strong className="text-primary">
-                    {selectedProvider ? selectedProvider.businessName : "Auto-Match (Nearest Verified Provider)"}
-                  </strong>
-                </div>
-
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-muted-foreground">Service Delivery:</span>
-                  <span className="font-bold text-secondary uppercase">
-                    {servicePreference.replace("_", " ")}
-                  </span>
-                </div>
-
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Service Location:</span>
-                  <span className="font-medium text-secondary text-right max-w-xs">{serviceAddress}</span>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
+                    How Urgent Is This?
+                  </label>
+                  <select
+                    className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-secondary"
+                    value={urgency}
+                    onChange={(e) =>
+                      setUrgency(e.target.value as "standard" | "urgent" | "emergency")
+                    }
+                  >
+                    <option value="urgent">Urgent (Within 2-4 Hours)</option>
+                    <option value="emergency">Emergency (Wheelchair Unusable Now)</option>
+                    <option value="standard">Normal (Within 24 Hours)</option>
+                  </select>
                 </div>
               </div>
 
-              {/* Mobility Continuity Notice */}
-              <div className="p-3.5 rounded-xl bg-accent/40 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                <p className="leading-relaxed">
-                  <strong>Mobility Continuity Guarantee:</strong> Upon submission, a unique ticket ID will be generated. The technician will submit an itemized quote for your review. If extensive shop stay is required, a temporary loaner wheelchair will be coordinated immediately.
-                </p>
+              {/* Clear Final Summary */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-2.5 text-sm">
+                <h3 className="font-extrabold text-secondary text-base pb-2 border-b border-slate-200">
+                  Summary — Please Check Before Confirming
+                </h3>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-600">Wheelchair:</span>
+                  <strong className="text-secondary text-right">
+                    {selectedWheelchair.brand} {selectedWheelchair.model}
+                  </strong>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-600">Problem:</span>
+                  <strong className="text-primary text-right">{selectedCategory}</strong>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-600">Technician:</span>
+                  <strong className="text-secondary text-right">
+                    {selectedProvider ? selectedProvider.businessName : "Nearest Verified Tech"}
+                  </strong>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-600">Address:</span>
+                  <strong className="text-secondary text-right">{serviceAddress}</strong>
+                </div>
+                <div className="pt-2 border-t border-slate-200 text-xs sm:text-sm text-emerald-900 font-semibold">
+                  ✓ No money is charged now. You will review and approve the technician&apos;s
+                  price quote first.
+                </div>
               </div>
             </div>
           )}
         </CardContent>
 
-        {/* Wizard Footer Controls */}
-        <CardFooter className="pt-4 border-t border-slate-100 flex items-center justify-between">
+        <CardFooter className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
           {currentStep > 1 ? (
             <Button
               variant="outline"
-              size="sm"
-              onClick={() => setCurrentStep(currentStep - 1)}
-              className="font-bold"
+              size="default"
+              onClick={() => setCurrentStep((s) => s - 1)}
+              className="h-12 px-5 font-bold text-sm"
             >
               <ArrowLeft className="w-4 h-4 mr-1.5" />
-              <span>Previous Step</span>
+              <span>Back</span>
             </Button>
           ) : (
             <div />
           )}
 
-          {currentStep < 7 ? (
+          {currentStep < 3 ? (
             <Button
-              size="sm"
-              onClick={() => setCurrentStep(currentStep + 1)}
-              disabled={!canProceed()}
-              className="font-bold bg-primary hover:bg-primary-600 text-white"
+              size="default"
+              onClick={() => setCurrentStep((s) => s + 1)}
+              disabled={
+                (currentStep === 1 && !canProceedStep1) ||
+                (currentStep === 2 && !canProceedStep2)
+              }
+              className="h-12 px-6 font-extrabold text-sm bg-primary hover:bg-primary-hover text-white"
             >
-              <span>Continue to Step {currentStep + 1}</span>
+              <span>Next Step</span>
               <ArrowRight className="w-4 h-4 ml-1.5" />
             </Button>
           ) : (
             <Button
-              size="sm"
+              size="lg"
               onClick={handleSubmitBooking}
               isLoading={isSubmitting}
-              className="font-bold bg-primary hover:bg-primary-600 text-white shadow-card"
+              disabled={!canSubmit}
+              className="h-12 px-6 font-extrabold text-base bg-primary hover:bg-primary-hover text-white shadow-card"
             >
-              <span>Confirm & Generate Service Ticket</span>
-              <ArrowRight className="w-4 h-4 ml-1.5" />
+              <span>Confirm &amp; Book Repair</span>
+              <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           )}
         </CardFooter>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import {
   X,
@@ -70,6 +70,20 @@ export function RequestTemporarySupportModal({
   const [suitabilityAcknowledged, setSuitabilityAcknowledged] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<TemporarySupportRequest | null>(null);
+
+  useEffect(() => {
+    if (isOpen && user) {
+      if (user.profile?.full_name) setUserName(user.profile.full_name);
+      if (user.profile?.phone) setUserPhone(user.profile.phone);
+      if (user.profile?.address) setUserAddress(user.profile.address);
+    }
+  }, [isOpen, user]);
+
+  useEffect(() => {
+    if (activeTickets.length > 0 && !selectedTicket) {
+      setSelectedTicket(activeTickets[0].ticket_number);
+    }
+  }, [activeTickets, selectedTicket]);
 
   if (!wheelchair) return null;
 

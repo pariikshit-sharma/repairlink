@@ -66,15 +66,16 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="relative flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="relative flex items-center justify-center h-11 px-3 gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-secondary font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
         aria-expanded={open}
         aria-haspopup="true"
       >
-        <Bell className="w-4 h-4" />
+        <Bell className="w-4 h-4 shrink-0" />
+        <span className="hidden lg:inline">Updates</span>
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm"
+            className="min-w-[20px] h-[20px] px-1 rounded-full bg-primary text-white text-[11px] font-extrabold flex items-center justify-center"
             aria-hidden="true"
           >
             {unreadCount > 9 ? "9+" : unreadCount}

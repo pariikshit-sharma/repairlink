@@ -479,73 +479,78 @@ function InstitutionDashboardContent() {
         </Card>
       </div>
 
-      {/* Main Tab Navigation (Mobile horizontal scroll safe) */}
-      <div className="flex overflow-x-auto border-b border-slate-200 gap-5 no-scrollbar">
+      {/* Main Tab Navigation (Clear Pill Buttons) */}
+      <div className="flex flex-wrap gap-2.5">
         <button
+          type="button"
           onClick={() => setActiveTab("requests")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors flex items-center gap-2 ${
             activeTab === "requests"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Lending Requests</span>
           {pendingRequests.length > 0 && (
-            <Badge variant="warning" className="text-[10px] px-1.5 py-0 h-4">
+            <Badge variant="warning" className="text-xs px-2 py-0">
               {pendingRequests.length}
             </Badge>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("active_loans")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors flex items-center gap-2 ${
             activeTab === "active_loans"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Active Lending</span>
           {activeLoans.length > 0 && (
-            <Badge variant="default" className="text-[10px] px-1.5 py-0 h-4 bg-secondary text-white">
+            <Badge variant="default" className="text-xs px-2 py-0 bg-secondary text-white">
               {activeLoans.length}
             </Badge>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("returns")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors flex items-center gap-2 ${
             activeTab === "returns"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Return Management</span>
           {(currentlyLentLoans.length > 0 || inMaintenanceCount > 0) && (
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4">
+            <Badge variant="outline" className="text-xs px-2 py-0">
               {currentlyLentLoans.length + inMaintenanceCount}
             </Badge>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("inventory")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors ${
             activeTab === "inventory"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Inventory ({inventory.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("profile")}
-          className={`pb-3 text-sm font-bold border-b-2 transition-all shrink-0 whitespace-nowrap ${
+          className={`px-4 py-3 rounded-xl text-sm font-extrabold border-2 transition-colors ${
             activeTab === "profile"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-secondary"
+              ? "border-primary bg-primary text-white shadow-sm"
+              : "border-slate-300 bg-white text-secondary hover:bg-slate-50"
           }`}
         >
           <span>Institution Profile</span>

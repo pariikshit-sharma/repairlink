@@ -87,7 +87,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
     if (role === "user") {
       const myRepairs = repairRequests.filter(
-        (r) => r.user_id === user.id || r.user_id === "demo-user-001"
+        (r) =>
+          r.user_id === user.id ||
+          (user.id === "user-default-01" &&
+            (r.user_id === "user-default-01" || r.user_id === "usr-demo-01"))
       );
 
       for (const req of myRepairs) {
@@ -132,7 +135,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       }
 
       const myLoans = loanRequests.filter(
-        (l) => l.user_id === user.id || l.user_id === "demo-user-001"
+        (l) =>
+          l.user_id === user.id ||
+          (user.id === "user-default-01" &&
+            (l.user_id === "user-default-01" || l.user_id === "usr-demo-01"))
       );
       for (const loan of myLoans) {
         if (loan.status === "approved" || loan.status === "lent_active") {
