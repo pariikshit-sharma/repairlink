@@ -122,7 +122,7 @@ function NavbarInner() {
               <MapPin className="w-4 h-4 text-amber-800 shrink-0" />
               <div className="leading-tight">
                 <span className="block text-[11px] font-extrabold uppercase tracking-wide text-amber-900">
-                  Service in ~45 mins
+                  Your Service Area
                 </span>
                 <span className="flex items-center gap-1 text-xs sm:text-sm font-bold text-secondary max-w-[140px] sm:max-w-[200px] truncate">
                   <span className="truncate">{locality}</span>
@@ -190,7 +190,7 @@ function NavbarInner() {
                 <span className="block text-[10px] uppercase tracking-wide text-emerald-800">
                   Call for Help
                 </span>
-                <span className="font-extrabold">1800-419-7372</span>
+                <span className="font-extrabold">{APP_CONFIG.supportPhone}</span>
               </div>
             </a>
 

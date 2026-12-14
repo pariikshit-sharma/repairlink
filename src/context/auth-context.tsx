@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { usePlatform } from "@/context/platform-context";
+import { APP_CONFIG } from "@/lib/constants";
 import {
   UserRole,
   Profile,
@@ -118,7 +119,7 @@ export const DEMO_ACCOUNTS: Record<UserRole, AuthSessionUser> = {
       role: "admin",
       full_name: "Platform Administrator",
       email: "admin@repairlink.org",
-      phone: "+91 800 419 7372",
+      phone: APP_CONFIG.supportPhone,
       city: "New Delhi",
       address: "Central Operations Hub",
       avatar_url: null,
@@ -381,7 +382,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           role: targetRole,
           full_name: displayName,
           email: email,
-          phone: "+91 98112 00101",
+          phone: "",
           city: "New Delhi",
           address: null,
           avatar_url: null,

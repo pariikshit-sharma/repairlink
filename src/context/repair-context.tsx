@@ -310,7 +310,7 @@ export function RepairProvider({ children }: { children: React.ReactNode }) {
       ticket_number: randomTicketNum,
       user_id: payload.userId || "user-default-01",
       user_name: payload.userName || "Wheelchair User",
-      user_phone: payload.userPhone || "+91 98112 00101",
+      user_phone: payload.userPhone || "",
       provider_id: payload.providerId,
       provider_name: payload.providerName || "Pending Auto-Match",
       wheelchair_summary: payload.wheelchair,

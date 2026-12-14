@@ -207,7 +207,7 @@ function LoginContent() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="Enter your email address"
               startIcon={<Mail className="w-4 h-4 text-slate-500" />}
               autoComplete="email"
               className="h-12 text-base"

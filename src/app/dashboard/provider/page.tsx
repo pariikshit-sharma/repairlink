@@ -83,7 +83,7 @@ function ProviderDashboardContent() {
     user?.profile?.full_name || "Service Technician"
   );
   const [contactPhone, setContactPhone] = useState(
-    user?.profile?.phone || "+91 98223 00201"
+    user?.profile?.phone || ""
   );
   const [workshopAddress, setWorkshopAddress] = useState(
     user?.profile?.address || "New Delhi"
@@ -117,7 +117,7 @@ function ProviderDashboardContent() {
   useEffect(() => {
     if (user) {
       setContactName(user.profile?.full_name || "Service Technician");
-      setContactPhone(user.profile?.phone || "+91 98223 00201");
+      setContactPhone(user.profile?.phone || "");
       setWorkshopAddress(user.profile?.address || "New Delhi");
       setCity(user.profile?.city || "New Delhi");
     }

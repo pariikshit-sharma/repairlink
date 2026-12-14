@@ -81,7 +81,7 @@ export function QuickActions() {
                   </div>
                   <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-secondary text-xs font-bold">
                     <Clock className="w-3 h-3 text-primary" />
-                    {cat.estimatedTriage}
+                    Quick Check
                   </span>
                 </div>
 

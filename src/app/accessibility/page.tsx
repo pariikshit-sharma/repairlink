@@ -79,8 +79,17 @@ export default function AccessibilityPage() {
 
         <div className="pt-4 border-t border-slate-100 text-xs text-muted-foreground">
           Encounter an accessibility barrier or need human assistance? Call{" "}
-          <strong className="text-secondary">{APP_CONFIG.supportPhone}</strong> or email{" "}
-          <strong className="text-primary">{APP_CONFIG.supportEmail}</strong>.
+          <a
+            href={`tel:${APP_CONFIG.supportPhone.replace(/[^+\d]/g, "")}`}
+            className="font-bold text-secondary underline"
+          >
+            {APP_CONFIG.supportPhone}
+          </a>{" "}
+          or email{" "}
+          <a href={`mailto:${APP_CONFIG.supportEmail}`} className="font-bold text-primary underline">
+            {APP_CONFIG.supportEmail}
+          </a>
+          .
         </div>
       </Card>
     </div>

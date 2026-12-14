@@ -98,8 +98,20 @@ export default function PrivacyPage() {
           <p className="text-slate-600">
             To request account deletion, export your digital wheelchair maintenance logbook, or report
             a privacy concern, contact{" "}
-            <span className="font-semibold text-primary">{APP_CONFIG.supportEmail}</span> or call{" "}
-            <span className="font-semibold text-secondary">{APP_CONFIG.supportPhone}</span>.
+            <a
+              href={`mailto:${APP_CONFIG.supportEmail}`}
+              className="font-semibold text-primary underline"
+            >
+              {APP_CONFIG.supportEmail}
+            </a>{" "}
+            or call{" "}
+            <a
+              href={`tel:${APP_CONFIG.supportPhone.replace(/[^+\d]/g, "")}`}
+              className="font-semibold text-secondary underline"
+            >
+              {APP_CONFIG.supportPhone}
+            </a>
+            .
           </p>
         </section>
       </Card>

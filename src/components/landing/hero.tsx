@@ -30,7 +30,7 @@ export function Hero() {
           <div className="flex items-center gap-2.5 text-secondary">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-300 text-amber-950 text-xs font-extrabold uppercase tracking-wide shrink-0">
               <Clock className="w-3.5 h-3.5" />
-              Under 45 Mins
+              Fast Response
             </span>
             <p className="text-sm sm:text-base font-bold">
               Doorstep wheelchair technicians &amp; hospital loaners in{" "}
@@ -100,7 +100,7 @@ export function Hero() {
               <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm font-bold text-secondary">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-primary" />
-                  Starts at ₹250
+                  Upfront digital quote
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-primary" />

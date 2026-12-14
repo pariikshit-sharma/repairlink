@@ -788,7 +788,7 @@ function UserDashboardContent() {
               label="Contact Phone"
               value={editPhone}
               onChange={(e) => setEditPhone(e.target.value)}
-              placeholder="+91 98765 43210"
+              placeholder="Enter your mobile number"
             />
             <Input
               label="Operating City"
@@ -813,7 +813,7 @@ function UserDashboardContent() {
                 label="Emergency Contact Phone"
                 value={editEmergencyPhone}
                 onChange={(e) => setEditEmergencyPhone(e.target.value)}
-                placeholder="+91 98765 43210"
+                placeholder="Enter emergency mobile number"
                 helperText="Alerted automatically during emergency roadside breakdown assistance."
               />
             </div>

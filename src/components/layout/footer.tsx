@@ -15,7 +15,7 @@ export function Footer() {
               Need Help Booking? Talk to a Real Person
             </p>
             <p className="text-base sm:text-lg font-bold text-white">
-              Call our 24/7 Toll-Free Wheelchair Helpline: {APP_CONFIG.supportPhone}
+              Call our Wheelchair Support Helpline: {APP_CONFIG.supportPhone}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -119,7 +119,12 @@ export function Footer() {
                 <Mail className="w-4 h-4 text-amber-300 mt-1 shrink-0" />
                 <div>
                   <p className="font-bold text-white">Support Email</p>
-                  <p className="text-slate-300">{APP_CONFIG.supportEmail}</p>
+                  <a
+                    href={`mailto:${APP_CONFIG.supportEmail}`}
+                    className="text-slate-200 hover:text-white underline"
+                  >
+                    {APP_CONFIG.supportEmail}
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-2">

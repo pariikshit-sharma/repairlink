@@ -57,16 +57,14 @@ export function RequestTemporarySupportModal({
     user?.profile?.address || ""
   );
   const [selectedTicket, setSelectedTicket] = useState(
-    activeTickets.length > 0 ? activeTickets[0].ticket_number : "RL-2024-8941"
+    activeTickets.length > 0 ? activeTickets[0].ticket_number : ""
   );
   const [manualTicket, setManualTicket] = useState("");
   const [durationDays, setDurationDays] = useState(7);
   const [deliveryMode, setDeliveryMode] = useState<"pickup" | "hospital_delivery">("pickup");
-  const [patientNotes, setPatientNotes] = useState(
-    "Primary active chair in workshop for camber axle tube replacement. Need loaner for daily work and clinic visits."
-  );
-  const [userHeight, setUserHeight] = useState("172");
-  const [userWeight, setUserWeight] = useState("68");
+  const [patientNotes, setPatientNotes] = useState("");
+  const [userHeight, setUserHeight] = useState("");
+  const [userWeight, setUserWeight] = useState("");
   const [suitabilityAcknowledged, setSuitabilityAcknowledged] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<TemporarySupportRequest | null>(null);
@@ -116,7 +114,7 @@ export function RequestTemporarySupportModal({
         user_id: user?.id || "usr-demo-01",
         user_name: userName,
         user_phone: userPhone,
-        user_email: user?.email || "patient@repairlink.org",
+        user_email: user?.email || "",
         user_address: userAddress,
         wheelchair_id: wheelchair.id,
         institution_id: wheelchair.institution_id,
@@ -125,7 +123,14 @@ export function RequestTemporarySupportModal({
         requested_start_date: startDateStr,
         requested_end_date: endDateStr,
         delivery_mode: deliveryMode,
-        patient_medical_notes: `[Patient Specs: ${userHeight}cm, ${userWeight}kg] ${patientNotes}`,
+        patient_medical_notes: [
+          userHeight || userWeight
+            ? `[Patient Specs: ${userHeight || "-"}cm, ${userWeight || "-"}kg]`
+            : "",
+          patientNotes.trim(),
+        ]
+          .filter(Boolean)
+          .join(" ") || "Standard temporary mobility request.",
       });
 
       setSubmittedRequest(created);
@@ -300,7 +305,7 @@ export function RequestTemporarySupportModal({
                     <Input
                       value={userPhone}
                       onChange={(e) => setUserPhone(e.target.value)}
-                      placeholder="+91 98765 43210"
+                      placeholder="Enter 10-digit mobile number"
                       required
                     />
                   </div>
@@ -467,7 +472,7 @@ export function RequestTemporarySupportModal({
                       type="number"
                       value={userHeight}
                       onChange={(e) => setUserHeight(e.target.value)}
-                      placeholder="170"
+                      placeholder="Height in cm"
                     />
                   </div>
                   <div>
@@ -478,7 +483,7 @@ export function RequestTemporarySupportModal({
                       type="number"
                       value={userWeight}
                       onChange={(e) => setUserWeight(e.target.value)}
-                      placeholder="65"
+                      placeholder="Weight in kg"
                     />
                   </div>
                 </div>

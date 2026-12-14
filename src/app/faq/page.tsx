@@ -32,9 +32,9 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     id: "faq-1",
     category: "Repairs",
-    question: "How quickly can a verified technician reach me in an emergency wheelchair breakdown?",
+    question: "How quickly can a technician reach me in an emergency wheelchair breakdown?",
     answer:
-      "For urgent mobility breakdowns in covered zones (such as South & Central Delhi NCR), target triage assignment is under 45 minutes. Once matched via Find Repair Support, technicians can perform doorstep repairs for wheels, brakes, batteries, and joysticks or coordinate workshop pickup.",
+      "For urgent mobility breakdowns in covered zones, technician assignment happens rapidly. Once matched via Find Technicians, technicians can perform doorstep repairs for wheels, brakes, batteries, and joysticks or coordinate workshop pickup.",
   },
   {
     id: "faq-2",
@@ -140,7 +140,13 @@ export default function FaqPage() {
               <span>Stranded Outdoors or Urgent Breakdown?</span>
             </div>
             <h2 className="text-xl font-bold text-white">
-              24/7 Emergency Mobility Helpline: {APP_CONFIG.supportPhone}
+              Mobility Support Helpline:{" "}
+              <a
+                href={`tel:${APP_CONFIG.supportPhone.replace(/[^+\d]/g, "")}`}
+                className="underline hover:text-amber-300"
+              >
+                {APP_CONFIG.supportPhone}
+              </a>
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
               If your brake locks fail, powerchair battery dies mid-transit, or axle snaps away from
@@ -260,7 +266,13 @@ export default function FaqPage() {
             <p className="text-sm font-bold text-secondary">No matching questions found</p>
             <p className="text-xs text-muted-foreground">
               Try clearing your search keyword or contact our support desk at{" "}
-              <span className="font-semibold text-primary">{APP_CONFIG.supportEmail}</span>.
+              <a
+                href={`mailto:${APP_CONFIG.supportEmail}`}
+                className="font-semibold text-primary underline"
+              >
+                {APP_CONFIG.supportEmail}
+              </a>
+              .
             </p>
           </Card>
         )}

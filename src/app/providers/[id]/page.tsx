@@ -76,7 +76,7 @@ export default function ProviderDetailPage() {
       const ticketNumber = await createRepairRequest({
         userId: user?.id,
         userName: user?.profile?.full_name || "Wheelchair User",
-        userPhone: user?.profile?.phone || "+91 98112 00101",
+        userPhone: user?.profile?.phone || "",
         wheelchair: {
           type: userDetails?.wheelchair_type || "Manual Active",
           brand: userDetails?.wheelchair_brand || "Active Care",

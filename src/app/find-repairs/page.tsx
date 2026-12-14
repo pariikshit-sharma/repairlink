@@ -169,7 +169,7 @@ function FindRepairsContent() {
       const ticketNumber = await createRepairRequest({
         userId: user?.id,
         userName: user?.profile?.full_name || "Wheelchair User",
-        userPhone: user?.profile?.phone || "+91 98112 00101",
+        userPhone: user?.profile?.phone || "",
         wheelchair: {
           type: selectedWheelchairType || userDetails?.wheelchair_type || "Manual Active",
           brand: userDetails?.wheelchair_brand || "Active Care",
@@ -326,7 +326,7 @@ function FindRepairsContent() {
                   >
                     <span className="text-xs sm:text-sm block">{cat.shortName}</span>
                     <span className="text-[11px] text-slate-600 font-semibold">
-                      ETA {cat.estimatedTriage}
+                      Select issue
                     </span>
                   </button>
                 );

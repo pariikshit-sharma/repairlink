@@ -296,7 +296,7 @@ function RegisterContent() {
                   label="Phone Number"
                   type="tel"
                   required
-                  placeholder="+91 98765 43210"
+                  placeholder="Enter your 10-digit mobile number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   startIcon={<Phone className="w-4 h-4" />}
@@ -308,7 +308,7 @@ function RegisterContent() {
                   label="Email Address"
                   type="email"
                   required
-                  placeholder="user@example.org"
+                  placeholder="Enter your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   startIcon={<Mail className="w-4 h-4" />}
@@ -455,7 +455,7 @@ function RegisterContent() {
                   <Input
                     label="Emergency Contact Phone"
                     type="tel"
-                    placeholder="+91 98112 43211"
+                    placeholder="Enter 10-digit emergency mobile number"
                     value={emergencyContactPhone}
                     onChange={(e) => setEmergencyContactPhone(e.target.value)}
                   />
