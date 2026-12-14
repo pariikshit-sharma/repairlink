@@ -78,7 +78,7 @@ function InstitutionDashboardContent() {
     resetToDefaults,
   } = useTemporarySupport();
 
-  // Resolve current institution profile
+  // Resolve current institution profile (safe fallback when pool starts at 0)
   const currentInstitution = useMemo(() => {
     const details = user?.details;
     const orgName =
@@ -89,8 +89,34 @@ function InstitutionDashboardContent() {
       );
       if (matched) return matched;
     }
-    return institutions[0];
-  }, [institutions, user?.details]);
+    return (
+      institutions[0] || {
+        id: user?.id || "inst-default-03",
+        name: orgName || user?.profile?.full_name || "Rehabilitation Center",
+        category:
+          (details && "institution_category" in details && details.institution_category !== "other"
+            ? details.institution_category
+            : "hospital") as "hospital" | "rehabilitation_centre" | "ngo",
+        address: user?.profile?.address || "New Delhi",
+        area: user?.profile?.city || "New Delhi",
+        phone: user?.profile?.phone || "",
+        email: user?.email || "",
+        counterHours: "Mon - Sat: 09:00 AM - 05:00 PM",
+        leadCoordinator:
+          (details && "contact_person" in details && details.contact_person) ||
+          user?.profile?.full_name ||
+          "Coordinator",
+        totalPoolCount: 0,
+        availableCount: 0,
+        latitude: 28.5672,
+        longitude: 77.21,
+        badgeText: "Verified Mobility Partner",
+        guidelinesSummary:
+          (details && "lending_guidelines" in details && details.lending_guidelines) ||
+          "Temporary loaners dispatched upon verified repair request.",
+      }
+    );
+  }, [institutions, user]);
 
   // Available wheelchair type options merged with platform categories
   const wheelchairTypeOptions = useMemo(() => {
@@ -303,6 +329,10 @@ function InstitutionDashboardContent() {
     if (!newModel.trim() || !newSerial.trim()) {
       toast.error("Please provide Model Name and Serial Tag");
       return;
+    }
+
+    if (!institutions.some((i) => i.id === currentInstitution.id)) {
+      updateInstitutionProfile(currentInstitution.id, currentInstitution);
     }
 
     addWheelchair({

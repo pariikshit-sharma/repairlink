@@ -51,9 +51,9 @@ interface TemporarySupportContextType {
   resetToDefaults: () => void;
 }
 
-const STORAGE_KEY_INVENTORY = "repairlink_inventory_v1";
-const STORAGE_KEY_REQUESTS = "repairlink_temp_requests_v1";
-const STORAGE_KEY_INSTITUTIONS = "repairlink_institutions_v1";
+const STORAGE_KEY_INVENTORY = "repairlink_inventory_v2";
+const STORAGE_KEY_REQUESTS = "repairlink_temp_requests_v2";
+const STORAGE_KEY_INSTITUTIONS = "repairlink_institutions_v2";
 
 const TemporarySupportContext = createContext<TemporarySupportContextType | undefined>(undefined);
 
@@ -73,21 +73,21 @@ export function TemporarySupportProvider({ children }: { children: ReactNode }) 
 
         if (storedInventory) {
           const parsed = JSON.parse(storedInventory);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             setInventory(parsed);
           }
         }
 
         if (storedRequests) {
           const parsed = JSON.parse(storedRequests);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             setRequests(parsed);
           }
         }
 
         if (storedInstitutions) {
           const parsed = JSON.parse(storedInstitutions);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             setInstitutions(parsed);
           }
         }
@@ -450,9 +450,31 @@ export function TemporarySupportProvider({ children }: { children: ReactNode }) 
 
   const updateInstitutionProfile = useCallback(
     (institutionId: string, updates: Partial<ParticipatingInstitution>) => {
-      const next = institutions.map((inst) =>
-        inst.id === institutionId ? { ...inst, ...updates } : inst
-      );
+      const exists = institutions.some((inst) => inst.id === institutionId);
+      const next = exists
+        ? institutions.map((inst) =>
+            inst.id === institutionId ? { ...inst, ...updates } : inst
+          )
+        : [
+            {
+              id: institutionId,
+              name: updates.name || "Partner Institution",
+              category: updates.category || "hospital",
+              address: updates.address || "",
+              area: updates.area || "",
+              phone: updates.phone || "",
+              email: updates.email || "",
+              counterHours: updates.counterHours || "",
+              leadCoordinator: updates.leadCoordinator || "",
+              totalPoolCount: updates.totalPoolCount ?? 0,
+              availableCount: updates.availableCount ?? 0,
+              latitude: updates.latitude ?? 28.5672,
+              longitude: updates.longitude ?? 77.21,
+              badgeText: updates.badgeText || "Verified Mobility Partner",
+              guidelinesSummary: updates.guidelinesSummary || "",
+            },
+            ...institutions,
+          ];
       setInstitutions(next);
       if (typeof window !== "undefined") {
         localStorage.setItem(STORAGE_KEY_INSTITUTIONS, JSON.stringify(next));

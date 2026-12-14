@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   HeartHandshake,
@@ -145,7 +146,7 @@ function TemporarySupportContent() {
               className="h-11 bg-white font-bold text-xs sm:text-sm self-start lg:self-auto shrink-0"
             >
               <RefreshCw className="w-4 h-4 mr-1.5" />
-              Reset Sample Stock
+              Reset to 0
             </Button>
           </div>
 
@@ -332,6 +333,20 @@ function TemporarySupportContent() {
                   />
                 ))}
               </div>
+            ) : inventory.length === 0 ? (
+              <div className="p-12 text-center bg-white rounded-2xl border-2 border-slate-200 space-y-4">
+                <HeartHandshake className="w-10 h-10 text-primary mx-auto" />
+                <h3 className="text-lg font-extrabold text-secondary">
+                  No Loaner Wheelchairs Listed Yet (0)
+                </h3>
+                <p className="text-sm text-slate-600 max-w-md mx-auto">
+                  Hospitals, rehabilitation centres, and NGOs can register and add loaner
+                  wheelchairs from the Institution Portal.
+                </p>
+                <Button asChild size="default" className="font-bold h-11 px-6">
+                  <Link href="/register?role=institution">Add Chairs as Hospital / NGO</Link>
+                </Button>
+              </div>
             ) : (
               <div className="p-12 text-center bg-white rounded-2xl border-2 border-slate-200 space-y-4">
                 <Search className="w-10 h-10 text-slate-400 mx-auto" />
@@ -398,6 +413,7 @@ function TemporarySupportContent() {
 
         {/* Tab 3: Partner Institutions */}
         {activeTab === "institutions" && (
+          institutions.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {institutions.map((inst) => {
               const instUnits = inventory.filter((w) => w.institution_id === inst.id);
@@ -461,6 +477,18 @@ function TemporarySupportContent() {
               );
             })}
           </div>
+          ) : (
+            <div className="p-12 text-center bg-white rounded-2xl border-2 border-slate-200 space-y-3">
+              <HeartHandshake className="w-10 h-10 text-primary mx-auto" />
+              <h3 className="text-lg font-extrabold text-secondary">
+                No Partner Hospitals Registered Yet (0)
+              </h3>
+              <p className="text-sm text-slate-600 max-w-md mx-auto">
+                Hospitals, rehab centres, and NGOs can register via the Institution Portal to list
+                available loaner wheelchairs.
+              </p>
+            </div>
+          )
         )}
       </div>
 

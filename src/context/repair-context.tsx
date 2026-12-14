@@ -88,7 +88,7 @@ export function RepairProvider({ children }: { children: React.ReactNode }) {
   // Initialize from localStorage if present
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("repairlink_tickets");
+      const saved = localStorage.getItem("repairlink_tickets_v2");
       if (saved) {
         try {
           setRepairRequests(JSON.parse(saved));
@@ -103,7 +103,7 @@ export function RepairProvider({ children }: { children: React.ReactNode }) {
   const syncStorage = (updated: RepairRequest[]) => {
     setRepairRequests(updated);
     if (typeof window !== "undefined") {
-      localStorage.setItem("repairlink_tickets", JSON.stringify(updated));
+      localStorage.setItem("repairlink_tickets_v2", JSON.stringify(updated));
     }
   };
 

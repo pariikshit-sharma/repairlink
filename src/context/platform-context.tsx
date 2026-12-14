@@ -37,59 +37,7 @@ export interface AdminActivityItem {
   timestamp: string;
 }
 
-const INITIAL_ACCOUNTS: PlatformAccount[] = [
-  {
-    id: "user-default-01",
-    full_name: "Priya Sharma",
-    email: "user@repairlink.org",
-    phone: "",
-    city: "New Delhi",
-    role: "user",
-    verification_status: "verified",
-    specialty_or_details: "Manual Active • New Delhi",
-    joined_at: "2024-09-12",
-    last_active: "2024-11-11",
-  },
-  {
-    id: "provider-default-02",
-    full_name: "Rapid Mobility Solutions",
-    organization_name: "Rapid Mobility Solutions",
-    email: "provider@repairlink.org",
-    phone: "",
-    city: "New Delhi",
-    role: "provider",
-    verification_status: "verified",
-    specialty_or_details: "Brake Repairs, Motor & Battery Diagnostics, Spoke Alignment",
-    joined_at: "2024-08-20",
-    last_active: "2024-11-11",
-  },
-  {
-    id: "inst-default-03",
-    full_name: "National Rehabilitation Center",
-    organization_name: "National Rehabilitation Center",
-    email: "ngo@repairlink.org",
-    phone: "",
-    city: "New Delhi",
-    role: "institution",
-    verification_status: "verified",
-    specialty_or_details: "Hospital / Rehab Mobility Loan Pool",
-    joined_at: "2024-08-15",
-    last_active: "2024-11-11",
-  },
-  {
-    id: "admin-default-04",
-    full_name: "Platform Administrator",
-    organization_name: "RepairLink Platform Operations",
-    email: "admin@repairlink.org",
-    phone: "",
-    city: "New Delhi",
-    role: "admin",
-    verification_status: "verified",
-    specialty_or_details: "Super Admin • Verification & SLA Governance",
-    joined_at: "2024-08-01",
-    last_active: "2024-11-11",
-  },
-];
+const INITIAL_ACCOUNTS: PlatformAccount[] = [];
 
 const INITIAL_CATEGORIES: PlatformCategory[] = [
   {
@@ -196,9 +144,9 @@ interface PlatformContextType {
   resetPlatformDefaults: () => void;
 }
 
-const STORAGE_ACCOUNTS = "repairlink_platform_accounts_v1";
-const STORAGE_CATEGORIES = "repairlink_platform_categories_v1";
-const STORAGE_LOGS = "repairlink_platform_logs_v1";
+const STORAGE_ACCOUNTS = "repairlink_platform_accounts_v2";
+const STORAGE_CATEGORIES = "repairlink_platform_categories_v2";
+const STORAGE_LOGS = "repairlink_platform_logs_v2";
 
 const PlatformContext = createContext<PlatformContextType | undefined>(undefined);
 
