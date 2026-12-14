@@ -85,14 +85,9 @@ export function QuickActions() {
                   </span>
                 </div>
 
-                <div className="space-y-1">
-                  <h3 className="text-base font-extrabold text-secondary group-hover:text-primary transition-colors">
-                    {cat.shortName}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-snug">
-                    {cat.description}
-                  </p>
-                </div>
+                <h3 className="text-base sm:text-lg font-extrabold text-secondary group-hover:text-primary transition-colors">
+                  {cat.shortName}
+                </h3>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-extrabold text-primary">
                   <span>Find Technician</span>
