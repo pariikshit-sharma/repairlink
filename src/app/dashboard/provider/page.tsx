@@ -208,10 +208,10 @@ function ProviderDashboardContent() {
   // Average rating computed from real reviews
   const averageRating = useMemo(() => {
     const rated = repairRequests.filter((r) => typeof r.rating === "number" && r.rating > 0);
-    if (rated.length === 0) return providerDetails?.rating?.toFixed(1) || "4.9";
+    if (rated.length === 0) return "0.0";
     const avg = rated.reduce((sum, r) => sum + (r.rating || 0), 0) / rated.length;
     return avg.toFixed(1);
-  }, [repairRequests, providerDetails]);
+  }, [repairRequests]);
 
   // Recent Activity derived from actual ticket status_history
   const recentActivityFeed = useMemo(() => {

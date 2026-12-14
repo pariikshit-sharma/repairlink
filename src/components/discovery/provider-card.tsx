@@ -55,7 +55,7 @@ export function ProviderCard({
 
         <div className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-extrabold text-emerald-950">
           <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-          <span>{provider.rating}</span>
+          <span>{provider.rating.toFixed(1)}</span>
           <span className="text-slate-600 font-semibold">({provider.reviewCount})</span>
         </div>
       </div>

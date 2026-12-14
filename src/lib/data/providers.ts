@@ -1,3 +1,5 @@
+import type { RepairRequest } from "@/lib/supabase/types";
+
 export interface ProviderReview {
   id: string;
   userName: string;
@@ -142,8 +144,8 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       neighborhood: "Okhla / South Delhi",
     },
     distanceKm: 2.4,
-    rating: 4.9,
-    reviewCount: 94,
+    rating: 0,
+    reviewCount: 0,
     isVerified: true,
     verificationBadge: "Verified Partner • RCI Certified",
     estimatedResponseTime: "< 45 mins",
@@ -170,32 +172,11 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       "Ottobock Authorized Service Center Training",
       "ISPO India Member",
     ],
-    workingHours: "Mon - Sat: 08:30 AM - 08:00 PM (Emergency breakdown hotline active 24/7)",
-    activeJobs: 4,
-    completedJobs: 412,
+    workingHours: "Mon - Sat: 08:30 AM - 08:00 PM",
+    activeJobs: 0,
+    completedJobs: 0,
     emergencySupport: true,
-    reviews: [
-      {
-        id: "rev-01",
-        userName: "Sunita Menon",
-        userRole: "Wheelchair User",
-        rating: 5,
-        date: "04 Nov 2024",
-        comment: "My active manual wheelchair caster bearing seized during office hours. Vikram arrived at my workplace within 35 minutes and replaced the fork bearing on the spot. Lifesaver!",
-        wheelchairType: "Manual Active",
-        serviceCategory: "Wheel damage",
-      },
-      {
-        id: "rev-02",
-        userName: "Amitav Roy",
-        userRole: "Caregiver",
-        rating: 5,
-        date: "22 Oct 2024",
-        comment: "Excellent battery diagnostics for my father's electric wheelchair. Transparent quotation before touching anything.",
-        wheelchairType: "Motorized / Electric",
-        serviceCategory: "Battery issue",
-      },
-    ],
+    reviews: [],
   },
   {
     id: "prov-02",
@@ -212,8 +193,8 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       neighborhood: "Green Park / Hauz Khas",
     },
     distanceKm: 3.8,
-    rating: 4.8,
-    reviewCount: 68,
+    rating: 0,
+    reviewCount: 0,
     isVerified: true,
     verificationBadge: "Verified Partner",
     estimatedResponseTime: "< 1 hour",
@@ -238,21 +219,10 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       "National Disability Mobility Support Award 2023",
     ],
     workingHours: "Mon - Sat: 09:00 AM - 07:00 PM",
-    activeJobs: 2,
-    completedJobs: 290,
+    activeJobs: 0,
+    completedJobs: 0,
     emergencySupport: true,
-    reviews: [
-      {
-        id: "rev-03",
-        userName: "Devendra Patil",
-        userRole: "Para Athlete",
-        rating: 5,
-        date: "28 Oct 2024",
-        comment: "Sunil re-aligned the negative camber on my sports basketball wheelchair. Unbeatable precision work.",
-        wheelchairType: "Sports Wheelchair",
-        serviceCategory: "Frame damage",
-      },
-    ],
+    reviews: [],
   },
   {
     id: "prov-03",
@@ -269,8 +239,8 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       neighborhood: "Jasola / Sarita Vihar",
     },
     distanceKm: 5.1,
-    rating: 4.9,
-    reviewCount: 82,
+    rating: 0,
+    reviewCount: 0,
     isVerified: true,
     verificationBadge: "Verified EV Partner",
     estimatedResponseTime: "< 1.5 hours",
@@ -295,21 +265,10 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       "Curtis / Dynamic Controls Diagnostic Certified",
     ],
     workingHours: "Mon - Sun: 08:00 AM - 09:00 PM",
-    activeJobs: 5,
-    completedJobs: 334,
+    activeJobs: 0,
+    completedJobs: 0,
     emergencySupport: true,
-    reviews: [
-      {
-        id: "rev-04",
-        userName: "Harshvardhan S.",
-        userRole: "Wheelchair User",
-        rating: 5,
-        date: "01 Nov 2024",
-        comment: "My power chair controller threw an Error 7 code during rain. Pooja diagnosed water intrusion in the wiring harness and resealed it in 40 minutes.",
-        wheelchairType: "Motorized / Electric",
-        serviceCategory: "Motor/electrical issue",
-      },
-    ],
+    reviews: [],
   },
   {
     id: "prov-04",
@@ -326,8 +285,8 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       neighborhood: "Lajpat Nagar / Central Delhi",
     },
     distanceKm: 4.2,
-    rating: 4.7,
-    reviewCount: 45,
+    rating: 0,
+    reviewCount: 0,
     isVerified: true,
     verificationBadge: "Verified Partner",
     estimatedResponseTime: "< 2 hours",
@@ -349,9 +308,62 @@ export const MOCK_PROVIDERS: ProviderItem[] = [
       "Community Assistive Technology Maintenance Certificate",
     ],
     workingHours: "Mon - Sat: 09:30 AM - 07:30 PM",
-    activeJobs: 1,
-    completedJobs: 180,
+    activeJobs: 0,
+    completedJobs: 0,
     emergencySupport: false,
     reviews: [],
   },
 ];
+
+export function withLiveProviderStats(
+  provider: ProviderItem,
+  repairRequests: RepairRequest[]
+): ProviderItem {
+  const matching = repairRequests.filter(
+    (r) =>
+      r.provider_id === provider.id ||
+      (r.provider_name && r.provider_name.toLowerCase() === provider.businessName.toLowerCase())
+  );
+
+  const activeJobs = matching.filter(
+    (r) =>
+      r.status !== "repair_completed" &&
+      r.status !== "request_closed" &&
+      r.status !== "cancelled"
+  ).length;
+
+  const completedJobs = matching.filter(
+    (r) => r.status === "repair_completed" || r.status === "request_closed"
+  ).length;
+
+  const rated = matching.filter((r) => typeof r.rating === "number" && r.rating > 0);
+  const reviewCount = rated.length;
+  const rating =
+    reviewCount > 0
+      ? Number((rated.reduce((sum, r) => sum + (r.rating || 0), 0) / reviewCount).toFixed(1))
+      : 0;
+
+  const reviews: ProviderReview[] = rated.map((r) => ({
+    id: r.id,
+    userName: r.user_name,
+    userRole: "Wheelchair User",
+    rating: r.rating || 0,
+    date: new Date(r.updated_at).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }),
+    comment: r.review_comment || "Service completed.",
+    wheelchairType: r.wheelchair_summary.type,
+    serviceCategory: r.issue_category,
+  }));
+
+  return {
+    ...provider,
+    rating,
+    reviewCount,
+    activeJobs,
+    completedJobs,
+    reviews,
+  };
+}

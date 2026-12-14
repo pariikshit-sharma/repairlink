@@ -149,8 +149,8 @@ function UserDashboardContent() {
   );
   const activeLoanCount = activeLoaner ? 1 : 0;
 
-  // Genuine Mobility Care Points System
-  const mobilityPoints = (user ? 100 : 0) + (completedRepairsCount * 150) + (activeRepairsCount * 50) + (userTempRequests.length * 75);
+  // Genuine Mobility Care Points System (starts at 0 until real activity)
+  const mobilityPoints = (completedRepairsCount * 150) + (activeRepairsCount * 50) + (userTempRequests.length * 75);
   const mobilityTier = mobilityPoints >= 500 ? "Gold" : mobilityPoints >= 250 ? "Silver" : "Bronze";
 
   const displayTicket = myRequests.find((r) => r.status !== "repair_completed" && r.status !== "request_closed") || myRequests[0];

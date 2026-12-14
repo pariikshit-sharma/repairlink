@@ -33,6 +33,7 @@ import {
   PROBLEM_CATEGORIES,
   WHEELCHAIR_TYPES,
   ProviderItem,
+  withLiveProviderStats,
 } from "@/lib/data/providers";
 import { ProviderCard } from "@/components/discovery/provider-card";
 import { ProviderMap } from "@/components/discovery/provider-map";
@@ -71,7 +72,7 @@ function FindRepairsContent() {
   const initialQuery = searchParams?.get("q") || "";
 
   const { user } = useAuth();
-  const { createRepairRequest } = useRepairs();
+  const { repairRequests, createRepairRequest } = useRepairs();
   const { locality, setLocality } = useAccessibility();
 
   const [selectedWheelchairType, setSelectedWheelchairType] = useState<string>("");
@@ -114,7 +115,8 @@ function FindRepairsContent() {
 
   const filteredProviders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MOCK_PROVIDERS.filter((provider) => {
+    return MOCK_PROVIDERS.map((p) => withLiveProviderStats(p, repairRequests))
+      .filter((provider) => {
       const matchesSearch =
         !q ||
         provider.businessName.toLowerCase().includes(q) ||
@@ -140,7 +142,7 @@ function FindRepairsContent() {
       if (selectedSort === "price") return a.startingPriceInr - b.startingPriceInr;
       return a.distanceKm - b.distanceKm;
     });
-  }, [searchQuery, selectedWheelchairType, selectedCategory, selectedSort]);
+  }, [repairRequests, searchQuery, selectedWheelchairType, selectedCategory, selectedSort]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {

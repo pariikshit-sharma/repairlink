@@ -26,7 +26,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { MOCK_PROVIDERS } from "@/lib/data/providers";
+import { MOCK_PROVIDERS, withLiveProviderStats } from "@/lib/data/providers";
 import { useAuth } from "@/context/auth-context";
 import { useRepairs } from "@/context/repair-context";
 import { useAccessibility } from "@/context/accessibility-context";
@@ -39,10 +39,11 @@ export default function ProviderDetailPage() {
   const providerId = (params?.id as string) || "";
 
   const { user } = useAuth();
-  const { createRepairRequest } = useRepairs();
+  const { repairRequests, createRepairRequest } = useRepairs();
   const { locality } = useAccessibility();
 
-  const provider = MOCK_PROVIDERS.find((p) => p.id === providerId);
+  const rawProvider = MOCK_PROVIDERS.find((p) => p.id === providerId);
+  const provider = rawProvider ? withLiveProviderStats(rawProvider, repairRequests) : undefined;
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [servicePreference, setServicePreference] = useState<ServicePreference>("at_home");
@@ -157,7 +158,7 @@ export default function ProviderDetailPage() {
           <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-slate-100">
             <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-300 px-3.5 py-1.5 rounded-xl text-sm font-extrabold text-amber-950">
               <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-              <span>{provider.rating} / 5.0</span>
+              <span>{provider.rating.toFixed(1)} / 5.0</span>
               <span className="text-xs font-semibold text-slate-600">({provider.reviewCount})</span>
             </div>
 
@@ -234,7 +235,7 @@ export default function ProviderDetailPage() {
                 </p>
               </div>
               <Badge variant="accent" className="font-bold text-sm px-3 py-1">
-                {provider.rating} ★ ({provider.reviewCount})
+                {provider.rating.toFixed(1)} ★ ({provider.reviewCount})
               </Badge>
             </div>
 
