@@ -5,8 +5,6 @@ import Link from "next/link";
 import {
   Wrench,
   HeartHandshake,
-  PhoneCall,
-  Clock,
   ShieldCheck,
   CheckCircle2,
   ArrowRight,
@@ -14,39 +12,14 @@ import {
   FileSearch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { APP_CONFIG } from "@/lib/constants";
-import { useAccessibility } from "@/context/accessibility-context";
 import { useRepairs, STATUS_CONFIG } from "@/context/repair-context";
 
 export function Hero() {
-  const { locality } = useAccessibility();
   const { activeRequest } = useRepairs();
 
   return (
     <section className="bg-white border-b border-slate-200 py-6 sm:py-8">
       <div className="container mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-5">
-        {/* Blinkit-style Bright Top Delivery/Service Strip */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300">
-          <div className="flex items-center gap-2.5 text-secondary">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-300 text-amber-950 text-xs font-extrabold uppercase tracking-wide shrink-0">
-              <Clock className="w-3.5 h-3.5" />
-              Fast Response
-            </span>
-            <p className="text-sm sm:text-base font-bold">
-              Doorstep wheelchair technicians &amp; hospital loaners in{" "}
-              <span className="underline decoration-amber-500 decoration-2">{locality}</span>
-            </p>
-          </div>
-
-          <a
-            href={`tel:${APP_CONFIG.supportPhone.replace(/[^+\d]/g, "")}`}
-            className="inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline shrink-0"
-          >
-            <PhoneCall className="w-4 h-4" />
-            <span>Need help? Call {APP_CONFIG.supportPhone}</span>
-          </a>
-        </div>
-
         {/* Live Active Ticket Shortcut Banner (Never hidden in sub-menus!) */}
         {activeRequest && (
           <div className="p-4 rounded-2xl bg-primary-light border border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
