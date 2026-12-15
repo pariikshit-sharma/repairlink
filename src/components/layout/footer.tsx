@@ -170,7 +170,7 @@ export function Footer() {
 
         {/* Bottom Brand Logo & Legal Row */}
         <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex flex-col items-start gap-2.5">
             <div className="bg-white/10 inline-block p-3 rounded-2xl border border-white/10 shrink-0">
               <Logo size="md" href="/" inverted={true} showTagline={true} taglineVariant="possibilities" />
             </div>
