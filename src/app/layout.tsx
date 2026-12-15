@@ -71,7 +71,7 @@ export default function RootLayout({
                       style: {
                         borderRadius: "0.75rem",
                         fontFamily: "var(--font-sans)",
-                        fontSize: "14px",
+                        fontSize: "0.875rem",
                       },
                     }}
                   />

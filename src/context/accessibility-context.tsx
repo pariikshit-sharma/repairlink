@@ -1,8 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+
+export type TextScale = "normal" | "large" | "larger";
 
 interface AccessibilityContextType {
+  textScale: TextScale;
+  setTextScale: (scale: TextScale) => void;
   largeText: boolean;
   toggleLargeText: () => void;
   locality: string;
@@ -14,16 +18,30 @@ const STORAGE_LOCALITY_KEY = "repairlink_locality_v1";
 
 const AccessibilityContext = createContext<AccessibilityContextType | undefined>(undefined);
 
+function applyTextScaleClass(scale: TextScale) {
+  const root = document.documentElement;
+  root.classList.remove("text-scale-large", "text-scale-larger");
+  if (scale === "large") {
+    root.classList.add("text-scale-large");
+  } else if (scale === "larger") {
+    root.classList.add("text-scale-larger");
+  }
+}
+
 export function AccessibilityProvider({ children }: { children: React.ReactNode }) {
-  const [largeText, setLargeText] = useState(false);
+  const [textScale, setTextScaleState] = useState<TextScale>("normal");
+  const [hasHydrated, setHasHydrated] = useState(false);
   const [locality, setLocalityState] = useState("South Extension, New Delhi");
 
   useEffect(() => {
     try {
       const savedText = localStorage.getItem(STORAGE_TEXT_KEY);
-      if (savedText === "true") {
-        setLargeText(true);
-        document.documentElement.classList.add("text-scale-large");
+      if (savedText === "larger") {
+        setTextScaleState("larger");
+        applyTextScaleClass("larger");
+      } else if (savedText === "large" || savedText === "true") {
+        setTextScaleState("large");
+        applyTextScaleClass("large");
       }
       const savedLoc = localStorage.getItem(STORAGE_LOCALITY_KEY);
       if (savedLoc && savedLoc.trim()) {
@@ -31,27 +49,34 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setHasHydrated(true);
     }
   }, []);
 
-  const toggleLargeText = () => {
-    setLargeText((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(STORAGE_TEXT_KEY, String(next));
-      } catch {
-        // ignore
-      }
-      if (next) {
-        document.documentElement.classList.add("text-scale-large");
-      } else {
-        document.documentElement.classList.remove("text-scale-large");
-      }
-      return next;
-    });
-  };
+  useEffect(() => {
+    if (!hasHydrated) return;
+    applyTextScaleClass(textScale);
+    try {
+      localStorage.setItem(STORAGE_TEXT_KEY, textScale);
+    } catch {
+      // ignore storage errors
+    }
+  }, [textScale, hasHydrated]);
 
-  const setLocality = (loc: string) => {
+  const setTextScale = useCallback((scale: TextScale) => {
+    setTextScaleState(scale);
+  }, []);
+
+  const toggleLargeText = useCallback(() => {
+    setTextScaleState((prev) => {
+      if (prev === "normal") return "large";
+      if (prev === "large") return "larger";
+      return "normal";
+    });
+  }, []);
+
+  const setLocality = useCallback((loc: string) => {
     const clean = loc.trim() || "South Extension, New Delhi";
     setLocalityState(clean);
     try {
@@ -59,12 +84,14 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     } catch {
       // ignore
     }
-  };
+  }, []);
 
   return (
     <AccessibilityContext.Provider
       value={{
-        largeText,
+        textScale,
+        setTextScale,
+        largeText: textScale !== "normal",
         toggleLargeText,
         locality,
         setLocality,

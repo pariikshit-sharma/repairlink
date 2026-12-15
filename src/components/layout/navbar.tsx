@@ -65,7 +65,8 @@ function NavbarInner() {
   const currentTab = searchParams?.get("tab") || "";
 
   const { user, isAuthenticated, signOut } = useAuth();
-  const { largeText, toggleLargeText, locality, setLocality } = useAccessibility();
+  const { textScale, setTextScale, largeText, toggleLargeText, locality, setLocality } =
+    useAccessibility();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [locationDialogOpen, setLocationDialogOpen] = useState(false);
@@ -143,7 +144,7 @@ function NavbarInner() {
     <header className="sticky top-0 z-40 w-full bg-white border-b border-slate-200 shadow-subtle">
       {/* Row 1: Blinkit / Zepto Style Quick-Commerce Top Bar */}
       <div className="container mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 py-2.5 lg:h-20">
+        <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 py-2.5 lg:min-h-20">
           {/* Left: Mobile Hamburger + Brand Logo + Service Location */}
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {/* Hamburger Button (Mobile & Small Tablets) */}
@@ -185,7 +186,7 @@ function NavbarInner() {
           {/* Center: Big Clear Search Bar (Visible on all screens) */}
           <form
             onSubmit={handleSearchSubmit}
-            className="order-3 lg:order-2 w-full lg:flex-1 lg:max-w-lg"
+            className="order-3 xl:order-2 w-full xl:flex-1 xl:max-w-lg"
             role="search"
             aria-label="Search wheelchair repairs or loaner chairs"
           >
@@ -212,22 +213,46 @@ function NavbarInner() {
           </form>
 
           {/* Right: Senior Helpers + Helpline + Account */}
-          <div className="order-2 lg:order-3 flex items-center gap-2 shrink-0">
-            {/* Large Text Toggle for Seniors */}
+          <div className="order-2 xl:order-3 flex items-center gap-2 shrink-0">
+            {/* Large & Larger Text Toggle for Seniors */}
             <button
               type="button"
               onClick={toggleLargeText}
               aria-pressed={largeText}
-              title="Make text larger and easier to read"
+              aria-label={
+                textScale === "normal"
+                  ? "Text size: Normal. Click for Large text."
+                  : textScale === "large"
+                    ? "Text size: Large. Click for Larger text."
+                    : "Text size: Larger. Click to return to Normal text."
+              }
+              title={
+                textScale === "normal"
+                  ? "Click for Large text (click twice for Larger)"
+                  : textScale === "large"
+                    ? "Large text active — click for Larger text"
+                    : "Larger text active — click to reset to Normal"
+              }
               className={cn(
-                "hidden sm:flex items-center gap-1.5 h-11 px-3 rounded-xl border text-xs font-bold transition-colors",
-                largeText
-                  ? "bg-secondary text-white border-secondary"
-                  : "bg-white text-secondary border-slate-300 hover:bg-slate-50"
+                "hidden sm:flex items-center gap-1.5 h-11 px-3 rounded-xl border text-xs font-bold transition-colors shrink-0",
+                textScale === "larger"
+                  ? "bg-primary text-white border-primary"
+                  : textScale === "large"
+                    ? "bg-secondary text-white border-secondary"
+                    : "bg-white text-secondary border-slate-300 hover:bg-slate-50"
               )}
             >
               <Type className="w-4 h-4 shrink-0" />
-              <span className="hidden md:inline">{largeText ? "Text: Large" : "A+ Larger Text"}</span>
+              <span className="md:hidden">
+                {textScale === "larger" ? "Larger" : textScale === "large" ? "Large" : "A+"}
+              </span>
+              <span className="hidden md:inline">
+                {textScale === "larger"
+                  ? "Text: Larger"
+                  : textScale === "large"
+                    ? "Text: Large"
+                    : "A+ Larger Text"}
+              </span>
             </button>
 
             {/* Helpline Call Button */}
@@ -428,26 +453,45 @@ function NavbarInner() {
                 <span className="text-xs font-extrabold text-primary shrink-0">Change</span>
               </button>
 
-              {/* Senior Large Text Helper inside Sidebar */}
-              <button
-                type="button"
-                onClick={toggleLargeText}
-                aria-pressed={largeText}
-                className={cn(
-                  "w-full flex items-center justify-between p-3.5 rounded-2xl border-2 text-sm font-extrabold transition-colors",
-                  largeText
-                    ? "bg-secondary text-white border-secondary"
-                    : "bg-slate-50 text-secondary border-slate-200"
-                )}
-              >
-                <span className="flex items-center gap-2">
-                  <Type className="w-4 h-4" />
-                  <span>Large Text Mode</span>
-                </span>
-                <span className="text-xs px-2 py-0.5 rounded-lg bg-white text-secondary font-extrabold">
-                  {largeText ? "ON" : "OFF"}
-                </span>
-              </button>
+              {/* Senior Large & Larger Text Helper inside Sidebar */}
+              <div className="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 space-y-2.5">
+                <div className="flex items-center justify-between text-sm font-extrabold text-secondary">
+                  <span className="flex items-center gap-2">
+                    <Type className="w-4 h-4 text-primary" />
+                    <span>Text Size</span>
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-secondary font-extrabold uppercase">
+                    {textScale}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Choose text size">
+                  {(
+                    [
+                      { value: "normal", label: "Normal" },
+                      { value: "large", label: "Large" },
+                      { value: "larger", label: "Larger" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = textScale === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setTextScale(opt.value)}
+                        aria-pressed={active}
+                        className={cn(
+                          "h-10 rounded-xl border text-xs font-extrabold transition-colors",
+                          active
+                            ? "bg-secondary text-white border-secondary"
+                            : "bg-white text-secondary border-slate-300 hover:bg-slate-100"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               {/* Main Navigation Links */}
               <div className="space-y-1.5">
